@@ -7,7 +7,7 @@ import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.inA
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.waitAfterShoot;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.waitBeforeShoot;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerIntakeWait;
-import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerPathTimeout;
+import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.leftFlowerPathTimeout;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerIntakeSpeed;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerHeadingEnd;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose.startPose;
@@ -31,7 +31,6 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.teleop.systems.Robot;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose;
-import org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.LoopTimer;
 
 @Autonomous(name = "TestAuto", group = "Autonomous")
@@ -86,8 +85,8 @@ public class TestAuto extends LinearOpMode {
             waitMs(waitAfterShoot),
             instant(() -> Robot.transportState = Robot.TransportState.INTAKE),
             instant(() -> Robot.flowerWedgeIsActive = true),
-            // Path into the flower, given up after flowerPathTimeout if it doesn't reach the end
-            race(follow(follower, intakeAllianceFlower()), waitMs(flowerPathTimeout)),
+            // Path into the flower, given up after leftFlowerPathTimeout if it doesn't reach the end
+            race(follow(follower, intakeAllianceFlower()), waitMs(leftFlowerPathTimeout)),
             waitMs(flowerIntakeWait), // keep intaking at the flower
 
             parallel(
@@ -104,8 +103,8 @@ public class TestAuto extends LinearOpMode {
             instant(() -> Robot.transportState = Robot.TransportState.INTAKE),
             instant(() -> Robot.flowerWedgeIsActive = true),
 
-            // Path into the flower, given up after flowerPathTimeout if it doesn't reach the end
-            race(follow(follower, intakeLeftFlower()), waitMs(flowerPathTimeout)),
+            // Path into the flower, given up after leftFlowerPathTimeout if it doesn't reach the end
+            race(follow(follower, intakeLeftFlower()), waitMs(leftFlowerPathTimeout)),
             waitMs(flowerIntakeWait), // keep intaking at the flower
 
             parallel(
@@ -132,8 +131,8 @@ public class TestAuto extends LinearOpMode {
 
             instant(() -> Robot.flowerWedgeIsActive = true),
             instant(() -> Robot.transportState = Robot.TransportState.INTAKE),
-            // Path into the flower, given up after flowerPathTimeout if it doesn't reach the end
-            race(follow(follower, intakeRightFlower()), waitMs(flowerPathTimeout)),
+            // Path into the flower, given up after leftFlowerPathTimeout if it doesn't reach the end
+            race(follow(follower, intakeRightFlower()), waitMs(leftFlowerPathTimeout)),
             waitMs(flowerIntakeWait), // keep intaking at the flower
             
             parallel(

@@ -20,20 +20,18 @@ import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.isR
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.waitAfterShoot;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.waitBeforeShoot;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerIntakeWait;
-import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerPathTimeout;
+import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.leftFlowerPathTimeout;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerIntakeSpeed;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerHeadingEnd;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose.startPose;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.teleop.ResetStaticValues;
 import org.firstinspires.ftc.teamcode.teleop.systems.Robot;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose;
-import org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.GoalTargets;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.LoopTimer;
 
@@ -80,8 +78,8 @@ public class ShootPreload_Left extends LinearOpMode {
                 waitMs(waitAfterShoot),
                 instant(() -> Robot.transportState = Robot.TransportState.INTAKE),
                 instant(() -> Robot.flowerWedgeIsActive = true),
-                // Path into the flower, given up after flowerPathTimeout if it doesn't reach the end
-                race(follow(follower, intakeAllianceFlower()), waitMs(flowerPathTimeout)),
+                // Path into the flower, given up after leftFlowerPathTimeout if it doesn't reach the end
+                race(follow(follower, intakeAllianceFlower()), waitMs(leftFlowerPathTimeout)),
                 waitMs(flowerIntakeWait), // keep intaking at the flower
                 instant(() -> GoalTargets.leftSide = true),
                 parallel(

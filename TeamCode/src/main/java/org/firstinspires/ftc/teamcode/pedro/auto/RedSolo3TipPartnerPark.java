@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.pedro.auto;
 
-import static com.pedropathing.api.Paths.*;
-
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.allianceIntakeTimeout;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.allianceIntakeWait;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.doubleParkSpeed;
@@ -12,9 +10,8 @@ import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.inA
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.waitAfterShoot;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.waitBeforeShoot;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerIntakeWait;
-import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerPathTimeout;
+import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.leftFlowerPathTimeout;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerIntakeSpeed;
-import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.flowerHeadingEnd;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose.startPose;
 
 import com.pedropathing.api.Paths;
@@ -37,7 +34,6 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.teleop.systems.Robot;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose;
-import org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.GoalTargets;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.LoopTimer;
 
@@ -120,7 +116,7 @@ public class RedSolo3TipPartnerPark extends LinearOpMode {
                 instant(() -> Robot.transportState = Robot.TransportState.INTAKE),
                 instant(() -> Robot.flowerWedgeIsActive = true),
                 waitMs(100), // Wait for wedge to go down
-                race(follow(follower, intakeAllianceFlower()), waitMs(flowerPathTimeout)),
+                race(follow(follower, intakeAllianceFlower()), waitMs(leftFlowerPathTimeout)),
                 waitMs(flowerIntakeWait),
 
                 follow(follower, backOutofAllianceFlower()),
@@ -140,8 +136,8 @@ public class RedSolo3TipPartnerPark extends LinearOpMode {
                 instant(() -> Robot.transportState = Robot.TransportState.INTAKE),
                 instant(() -> Robot.flowerWedgeIsActive = true),
 
-                // Path into the flower, given up after flowerPathTimeout if it doesn't reach the end
-                race(follow(follower, intakeLeftFlower()), waitMs(flowerPathTimeout + 1000)),
+                // Path into the flower, given up after leftFlowerPathTimeout if it doesn't reach the end
+                race(follow(follower, intakeLeftFlower()), waitMs(leftFlowerPathTimeout + 1000)),
                 waitMs(flowerIntakeWait), // keep intaking at the flower
 
                 parallel(

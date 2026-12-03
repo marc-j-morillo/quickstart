@@ -14,8 +14,8 @@ import com.bylazar.configurables.annotations.IgnoreConfigurable;
 @Configurable
 public class GoalTargets {
     public static double redRightX = 60;
-    public static double redRightY = 58.5;
-    public static double redLeftX = 58;
+    public static double redRightY = 62;
+    public static double redLeftX = 59;
     public static double redLeftY = 83;
     public static final double redRightXDefault = redRightX;
     public static final double redRightYDefault = redRightY;
@@ -59,7 +59,7 @@ public class GoalTargets {
         return isRed ? redRelocalizeHeading : 180 - redRelocalizeHeading;
     }
 
-    public static double redRelocalizeXOnGoal = 40.25;
+    public static double redRelocalizeXOnGoal = 38;
     public static double redRelocalizeYOnGoal = 70.75;
     public static double redRelocalizeHeadingOnGoal = 0;
 
@@ -76,7 +76,7 @@ public class GoalTargets {
     }
 
     public static double redRelocalizeXLeftCorner = 7;
-    public static double redRelocalizeYLeftCorner = 135.5;
+    public static double redRelocalizeYLeftCorner = 135;
     public static double redRelocalizeHeadingLeftCorner = 0;
 
     public static double relocalizeXLeftCorner() {

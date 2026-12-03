@@ -162,9 +162,10 @@ public abstract class CompetitionTeleop extends OpMode {
 
         // ================= SHOOTING SIDE =================
         // Automatically change the target based on which side the robot is on
-        if (FollowerPose.botY < 70) {
+        // Different values (70 +- 2) for a buffer
+        if (FollowerPose.botY < 68) {
             GoalTargets.leftSide = false;
-        } else if (FollowerPose.botY > 70) {
+        } else if (FollowerPose.botY > 72) {
             GoalTargets.leftSide = true;
         }
 
@@ -200,12 +201,44 @@ public abstract class CompetitionTeleop extends OpMode {
     // Controls that also work during init
     // ------------------------------------------------------------------
 
+    /**
+     * Every gamepad input this teleop reads, including the ones read inside subsystems. Only Drive.drive(gamepad1)
+     * reads a gamepad itself; Intake / Shooter / BatteryVoltage don't. Drive.update(gamepad) and
+     * Intake.update(gamepad1, gamepad2) also read buttons but are only used by Robot (autos), not here.
+     * [init] = in updateControls(), so it also works during init. [run] = only after START.
+     * Relocalize poses below are red; blue mirrors them (x -> 141.5 - x, heading -> 180 - heading).
+     *
+     * gamepad1 (driver):
+     *   left stick x / y ..... [run]  drive, field-centric (Drive.drive)
+     *   right stick x ........ [run]  turn (Drive.drive)
+     *   right trigger ........ [run]  intake (> triggerThreshold, INTAKING)
+     *   left trigger ......... [run]  outtake, only while IDLING (> triggerThreshold)
+     *   right bumper (hold) .. [run]  shoot: gate opens once the flywheel is in range, feeds until released
+     *   left bumper .......... [init] toggle the flower wedge up / down (same as gamepad2 y)
+     *   dpad up .............. [run]  set x/y to the current goal point (GoalTargets.goalX/goalY), keeps heading
+     *   dpad down ............ [run]  reset heading to the driver heading (red 0, blue 180), keeps x/y
+     *   x .................... [init] relocalize to the left corner pose (7, 135.5, 0 deg)
+     *   b .................... [init] relocalize to the right corner pose (7, 6, 0 deg)
+     *   back ................. [init] relocalize to the on-goal pose (40.25, 70.75, 0 deg)
+     *   start ................ [init] relocalize to the relocalize pose (7, 70.75, 0 deg) (same as gamepad2 start)
+     *   rumble (output) ...... continuous while the gate is open (rumbleWhile)
+     *   unused: a, y, dpad left / right, right stick y, left / right stick buttons
+     *
+     * gamepad2 (operator):
+     *   right bumper ......... [init] flywheel offset +rpmOffsetStep (10 rpm)
+     *   left bumper .......... [init] flywheel offset -rpmOffsetStep (10 rpm)
+     *   right trigger ........ [init] hood offset +hoodOffsetStep (0.01), one step per pull (past 0.5, release below 0.3)
+     *   left trigger ......... [init] hood offset -hoodOffsetStep (0.01), one step per pull
+     *   dpad right ........... [init] turret offset turretOffsetStepDeg (3 deg) right
+     *   dpad left ............ [init] turret offset turretOffsetStepDeg (3 deg) left
+     *   dpad up .............. [init] heading only = wallHeadingDeg (90 deg, back against a wall facing +y)
+     *   a .................... [init] reset turret, rpm and hood offsets to 0
+     *   y .................... [init] toggle the flower wedge up / down (same as gamepad1 left bumper)
+     *   start ................ [init] relocalize to the relocalize pose (same as gamepad1 start)
+     *   unused: b, x, back, dpad down, both sticks, stick buttons
+     */
     private void updateControls() {
-        // ----- gamepad1: goal side -----
-        //if (gamepad1.xWasPressed() || gamepad2.xWasPressed()) GoalTargets.leftSide = true;
-        //if (gamepad1.bWasPressed() || gamepad2.bWasPressed()) GoalTargets.leftSide = false;
-
-        // ----- gamepad2: relocalization -----
+        // ----- relocalization -----
         if (gamepad2.startWasPressed() || gamepad1.startWasPressed()) drive.relocalize();
         if (gamepad2.dpadUpWasPressed()) drive.setHeading(wallHeadingDeg); // field heading, same for both alliances
 

@@ -150,5 +150,5 @@ mode stays; the encoder only measures). Analog Input `turretEncoder`, optional (
   `pose()` (blue mirror), both flower intakes at `flowerIntakeSpeed` like Solo2Flower, `doubleParkSLOW` actually slow
   (`GlobalVars.doubleParkSpeed` 0.4), garden path starts at the alliance-preload shot pose (was 1 deg off). Builds;
   untested on the robot. Open: the fixed waits alone are ~17 s (plus 13 paths), so it likely runs past 30 s and misses
-  the garden shot / park; preload gets ~1 s of feed (Solo2Flower waits 2 s extra); `flowerPathTimeout` was lowered
+  the garden shot / park; preload gets ~1 s of feed (Solo2Flower waits 2 s extra); `leftFlowerPathTimeout` was lowered
   3000 -> 1000 for every auto, Solo2Flower included.

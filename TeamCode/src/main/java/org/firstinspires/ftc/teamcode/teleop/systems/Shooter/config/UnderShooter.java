@@ -28,7 +28,7 @@ public class UnderShooter {
         values.shooter2Inverted = false; // reversed from CRShooter
 
         // -------------- Flywheel PIDF --------------
-        values.shooterP = .002654;
+        values.shooterP = 0.012;
         values.shooterI = 0;
         values.shooterD = 0;
         values.kV = .00037;
@@ -85,11 +85,11 @@ public class UnderShooter {
                 0.008, // 25 in - 2
                 0.008, // 30 in - 3
                 0.008, // 35 in - 4
-                0.008, // 40 in - 5
+                0.009, // 40 in - 5
                 0.01, // 45 in - 6
-                0.01, // 50 in - 7
-                0.01, // 55 in - 8
-                0.01, // 60 in - 9
+                0.011, // 50 in - 7
+                0.012, // 55 in - 8
+                0.012, // 60 in - 9
                 0.012, // 65 in - 10
                 0.012, // 70 in - 11
         };
