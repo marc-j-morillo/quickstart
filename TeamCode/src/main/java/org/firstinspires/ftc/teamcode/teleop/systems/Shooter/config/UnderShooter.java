@@ -51,28 +51,28 @@ public class UnderShooter {
         // 1.8x CRShooter's speeds
         values.lutVelocities = new double[]{
                 1800, //  0 in (empty slot, ignored) - 0
-                1800, // 20 in - 1
-                1825, // 25 in - 2
-                1850, // 30 in - 3
-                1875, // 35 in - 4
-                1925, // 40 in - 5
-                1950, // 45 in - 6
-                1970, // 50 in - 7
+                1815, // 20 in - 1
+                1840, // 25 in - 2
+                1900, // 30 in - 3
+                1935, // 35 in - 4
+                1960, // 40 in - 5
+                1980, // 45 in - 6
+                1985, // 50 in - 7
                 1990, // 55 in - 8
                 1990, // 60 in - 9
                 2000, // 65 in - 10
                 2000, // 70 in - 11
         };
         values.lutHoods = new double[]{
-                .7, //  0 in (empty slot, ignored) - 0
-                .55, // 20 in - 1
-                0.47, // 25 in - 2
+                1, //  0 in (empty slot, ignored) - 0
+                1, // 20 in - 1
+                0.53, // 25 in - 2
                 0.4, // 30 in - 3
-                0.34, // 35 in - 4
-                0.28, // 40 in - 5
-                0.25, // 45 in - 6
-                0.20, // 50 in - 7
-                0.16, // 55 in - 8
+                0.24, // 35 in - 4
+                0.2, // 40 in - 5
+                0.17, // 45 in - 6
+                0.15, // 50 in - 7
+                0.13, // 55 in - 8
                 0.12, // 60 in - 9
                 0.10, // 65 in - 10
                 0.05, // 70 in - 11
@@ -81,17 +81,17 @@ public class UnderShooter {
         values.useShootingKpLut = true;
         values.lutShootingKps = new double[]{
                 0.006, //  0 in (empty slot, ignored) - 0
-                0.006, // 20 in - 1
-                0.006, // 25 in - 2
-                0.006, // 30 in - 3
-                0.006, // 35 in - 4
-                0.006, // 40 in - 5
-                0.006, // 45 in - 6
-                0.006, // 50 in - 7
-                0.006, // 55 in - 8
-                0.006, // 60 in - 9
-                0.006, // 65 in - 10
-                0.006, // 70 in - 11
+                0.0065, // 20 in - 1
+                0.0067, // 25 in - 2
+                0.0075, // 30 in - 3
+                0.0077, // 35 in - 4
+                0.0081, // 40 in - 5
+                0.0085, // 45 in - 6
+                0.0084, // 50 in - 7
+                0.0085, // 55 in - 8
+                0.0083, // 60 in - 9
+                0.0084, // 65 in - 10
+                0.0085, // 70 in - 11
         };
 
         values.velocityTrim = 0;

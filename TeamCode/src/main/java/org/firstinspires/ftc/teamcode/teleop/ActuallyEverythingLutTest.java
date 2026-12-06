@@ -112,9 +112,10 @@ public class ActuallyEverythingLutTest extends OpMode {
 
     //MOTOR POWERS
     public static double dormant = 0;
-    public static double intaking = .95;
+    public static double intaking = .8;
     public double outtaking = intaking * -1;
-    public static double transferMult = 0.57;
+    public static double transferMult = 0.65;
+
     public double semiTransferring = intaking * transferMult;
 
 
@@ -157,8 +158,8 @@ public class ActuallyEverythingLutTest extends OpMode {
     public static boolean useCustomTarget = false;
     // Default = center of the field (141.5 x 141.5 in field, so the middle is 70.75, 70.75).
     // Same frame as the localizer: inches, corner origin, 0 deg = +x, counterclockwise positive.
-    public static double targetX = 70.75;
-    public static double targetY = 70.75;
+    public static double targetX = 57;
+    public static double targetY = 51;
 
 
     @Override
@@ -270,6 +271,7 @@ public class ActuallyEverythingLutTest extends OpMode {
             // Robot is sitting on the shooting target: snap x/y there, leave the Pinpoint heading alone
             pinpoint.setPosX(aimX(), DistanceUnit.INCH);
             pinpoint.setPosY(aimY(), DistanceUnit.INCH);
+
         }
 
         updateLocalizer();
@@ -291,6 +293,14 @@ public class ActuallyEverythingLutTest extends OpMode {
 
 
         // ================= INTAKE =================
+        if (Shooter.distanceFromLimelightToTagInches > 35) {
+            transferMult = 0.65;
+        } else if (Shooter.distanceFromLimelightToTagInches > 30) {
+            transferMult = 0.57;
+        } else {
+            transferMult = 0.53;
+        }
+
         outtaking = intaking * -1;
         semiTransferring = intaking * transferMult;
 

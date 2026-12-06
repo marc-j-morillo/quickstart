@@ -13,9 +13,9 @@ import com.bylazar.configurables.annotations.IgnoreConfigurable;
  */
 @Configurable
 public class GoalTargets {
-    public static double redRightX = 60;
-    public static double redRightY = 62;
-    public static double redLeftX = 59;
+    public static double redRightX = 57;
+    public static double redRightY = 51;
+    public static double redLeftX = 57;
     public static double redLeftY = 83;
     public static final double redRightXDefault = redRightX;
     public static final double redRightYDefault = redRightY;
@@ -43,7 +43,7 @@ public class GoalTargets {
     // -------------- Relocalize pose --------------
     // Where the robot is when the driver presses share in the competition teleops (field inches, heading in degrees).
     // Red is tuned, blue is mirrored: x -> fieldWidth - x, heading -> 180 - heading.
-    public static double redRelocalizeX = 7;
+    public static double redRelocalizeX = 6.5;
     public static double redRelocalizeY = 70.75;
     public static double redRelocalizeHeading = 0;
 
@@ -59,7 +59,7 @@ public class GoalTargets {
         return isRed ? redRelocalizeHeading : 180 - redRelocalizeHeading;
     }
 
-    public static double redRelocalizeXOnGoal = 38;
+    public static double redRelocalizeXOnGoal = 37.2;
     public static double redRelocalizeYOnGoal = 70.75;
     public static double redRelocalizeHeadingOnGoal = 0;
 
@@ -75,8 +75,8 @@ public class GoalTargets {
         return isRed ? redRelocalizeHeadingOnGoal : 180 - redRelocalizeHeadingOnGoal;
     }
 
-    public static double redRelocalizeXLeftCorner = 7;
-    public static double redRelocalizeYLeftCorner = 135;
+    public static double redRelocalizeXLeftCorner = 6.5;
+    public static double redRelocalizeYLeftCorner = 135.8;
     public static double redRelocalizeHeadingLeftCorner = 0;
 
     public static double relocalizeXLeftCorner() {
@@ -91,8 +91,8 @@ public class GoalTargets {
         return isRed ? redRelocalizeHeadingLeftCorner : 180 - redRelocalizeHeadingLeftCorner;
     }
 
-    public static double redRelocalizeXRightCorner = 7;
-    public static double redRelocalizeYRightCorner = 6;
+    public static double redRelocalizeXRightCorner = 6.5;
+    public static double redRelocalizeYRightCorner = 5.7;
     public static double redRelocalizeHeadingRightCorner = 0;
 
     public static double relocalizeXRightCorner() {

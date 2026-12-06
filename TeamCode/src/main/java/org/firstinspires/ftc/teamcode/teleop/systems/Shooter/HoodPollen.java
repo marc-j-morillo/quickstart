@@ -11,12 +11,17 @@ public class HoodPollen {
     // Same limits as ActuallyEverythingManualTest / ActuallyEverythingTest (HoodTest uses 0.3, double check on the robot).
     public static double hoodMin = 0;
     public static double hoodMax = 0.81;
+    public static boolean hoodReverse = false;
 
     public Servo hoodPollen;
 
     public HoodPollen(HardwareMap hardwareMap) {
         hoodPollen = hardwareMap.get(Servo.class, "hoodPollen");
-        hoodPollen.setDirection(Servo.Direction.REVERSE);
+        if (hoodReverse) {
+            hoodPollen.setDirection(Servo.Direction.REVERSE);
+        } else {
+            hoodPollen.setDirection(Servo.Direction.FORWARD);
+        }
     }
 
     public void update(double hoodTargetPosition) {

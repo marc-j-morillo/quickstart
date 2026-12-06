@@ -80,11 +80,11 @@ public class Shooter {
     // so one opmode's adjustments never leak into the next (e.g. teleop into the next auto).
     @IgnoreConfigurable public static double turretAngleOffset = 0; // degrees, + = counterclockwise (left)
     @IgnoreConfigurable public static double velocityOffsetRpm = 0; // rpm, added to the shooting speed
-    public static double hoodOffset = 0.07;        // hood servo position, added to the LUT hood
+    public static double hoodOffset = 0;        // hood servo position, added to the LUT hood
 
     // Constant hood addition (servo position), added to every hood command on top of the LUT hood, hoodTrim and
     // hoodOffset, for both configs. Not baked into new LutTuner points, so tuned points stay right while it's on.
-    public static double hoodConstantAddition = 0.015;
+    public static double hoodConstantAddition = 0;
 
     // Optional aim-point override (used by the test opmodes). When enabled, turret aim, hood angle and
     // flywheel velocity all use this field point (inches, same frame as botX/botY) instead of the goal.

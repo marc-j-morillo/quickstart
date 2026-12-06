@@ -204,9 +204,6 @@ public class New_RedSolo3Tip extends LinearOpMode {
         follower = robot.getFollower();
         follower.setPose(start);
         follower.update();
-        GoalTargets.redRightY = 62;
-        GoalTargets.redLeftY = 90;
-        //GoalTargets.redLeftX = 61;
         startPose = follower.pose();
         FollowerPose.update(follower.pose());
 
