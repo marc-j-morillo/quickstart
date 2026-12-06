@@ -33,10 +33,10 @@ public class Constants {
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         //c.xPodOffset.set(2.8452520295390937);
         //c.yPodOffset.set(-6.321082528181903);
-        c.xPodOffset.set(2.36);
-        c.yPodOffset.set(-5.5);
+        c.xPodOffset.set(2.18);
+        c.yPodOffset.set(-5.76);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });*/

@@ -140,8 +140,8 @@ public class ActuallyEverythingLutTest extends OpMode {
     // Offsets are from the robot's tracking center, in inches (Pinpoint convention):
     //   X offset = how far left (+) of center the X (forward) pod sits
     //   Y offset = how far forward (+) of center the Y (strafe) pod sits
-    public static final double pinpointXOffsetIn = 2.362;
-    public static final double pinpointYOffsetIn = -5.508;
+    public static final double pinpointXOffsetIn = 2.18;
+    public static final double pinpointYOffsetIn = -5.76;
 
     // ------------- SHOOTER CLASS (turret / hood / flywheel from the LUTs) -------------
     Shooter shooter;
@@ -215,7 +215,7 @@ public class ActuallyEverythingLutTest extends OpMode {
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(
                 GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                GoBildaPinpointDriver.EncoderDirection.REVERSED);
+                GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpoint.resetPosAndIMU();
         pinpointTimer.reset(); // pose is seeded 0.5s later, after the IMU recalibrates (same wait Pedro uses)
 

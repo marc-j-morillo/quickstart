@@ -65,13 +65,13 @@ public class UnderShooter {
         };
         values.lutHoods = new double[]{
                 .7, //  0 in (empty slot, ignored) - 0
-                .7, // 20 in - 1
+                .55, // 20 in - 1
                 0.47, // 25 in - 2
                 0.4, // 30 in - 3
                 0.34, // 35 in - 4
                 0.28, // 40 in - 5
-                0.3, // 45 in - 6
-                0.22, // 50 in - 7
+                0.25, // 45 in - 6
+                0.20, // 50 in - 7
                 0.16, // 55 in - 8
                 0.12, // 60 in - 9
                 0.10, // 65 in - 10
@@ -80,18 +80,18 @@ public class UnderShooter {
 
         values.useShootingKpLut = true;
         values.lutShootingKps = new double[]{
-                0.008, //  0 in (empty slot, ignored) - 0
-                0.008, // 20 in - 1
-                0.008, // 25 in - 2
-                0.008, // 30 in - 3
-                0.008, // 35 in - 4
-                0.009, // 40 in - 5
-                0.01, // 45 in - 6
-                0.011, // 50 in - 7
-                0.012, // 55 in - 8
-                0.012, // 60 in - 9
-                0.012, // 65 in - 10
-                0.012, // 70 in - 11
+                0.006, //  0 in (empty slot, ignored) - 0
+                0.006, // 20 in - 1
+                0.006, // 25 in - 2
+                0.006, // 30 in - 3
+                0.006, // 35 in - 4
+                0.006, // 40 in - 5
+                0.006, // 45 in - 6
+                0.006, // 50 in - 7
+                0.006, // 55 in - 8
+                0.006, // 60 in - 9
+                0.006, // 65 in - 10
+                0.006, // 70 in - 11
         };
 
         values.velocityTrim = 0;

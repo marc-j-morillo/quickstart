@@ -68,8 +68,8 @@ public class Intake {
     public static double blockerClosed = 0.85;
 
     //FLOWER WEDGE POSITIONS (each servo has its own; find them with FlowerWedgeTest, which edits these)
-    public static double leftWedgeDown = 0.79;
-    public static double leftWedgeUp = 0.1;
+    public static double leftWedgeDown = 0;
+    public static double leftWedgeUp = 1;
     public static double rightWedgeDown = 0.6;  // TEMPORARY VALUE
     public static double rightWedgeUp = 0;   // TEMPORARY VALUE
     public static double flowerWedgeDebounceSeconds = 0.5;

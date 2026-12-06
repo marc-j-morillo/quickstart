@@ -25,7 +25,7 @@ public class TurretPollen {
 
     // -------------- Travel limits ("start" and "end" of the turret) --------------
     public static double minPosition = 0;
-    public static double maxPosition = 1;
+    public static double maxPosition = 0.7899; // right (clockwise) limit: -100 deg = 0.5 + 100 / 345
 
     // -------------- Per-servo trim, so the two servos don't fight each other --------------
     public static double leftTrim = -0.003;
