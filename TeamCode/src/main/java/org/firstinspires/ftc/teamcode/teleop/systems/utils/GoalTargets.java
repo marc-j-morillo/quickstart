@@ -13,10 +13,10 @@ import com.bylazar.configurables.annotations.IgnoreConfigurable;
  */
 @Configurable
 public class GoalTargets {
-    public static double redRightX = 57;
+    public static double redRightX = 60;
     public static double redRightY = 51;
-    public static double redLeftX = 57;
-    public static double redLeftY = 83;
+    public static double redLeftX = 60;
+    public static double redLeftY = 91;
     public static final double redRightXDefault = redRightX;
     public static final double redRightYDefault = redRightY;
     public static final double redLeftXDefault = redLeftX;
