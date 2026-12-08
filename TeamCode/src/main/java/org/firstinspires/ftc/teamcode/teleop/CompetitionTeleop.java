@@ -73,7 +73,7 @@ public abstract class CompetitionTeleop extends OpMode {
     public static final double hoodOffsetStep = 0.01;
     public static final double wallHeadingDeg = 90; // gamepad2 dpad up: back against a wall, facing +y
     public static final double triggerThreshold = 0.1;
-    public static final double gateToleranceRpm = 30; // gate opens when the flywheel is within +- this of its target (motor rpm)
+    public static final double gateToleranceRpm = 15; // gate opens when the flywheel is within +- this of its target (motor rpm)
 
     // ------------- SUBSYSTEMS -------------
     private List<LynxModule> hubs;

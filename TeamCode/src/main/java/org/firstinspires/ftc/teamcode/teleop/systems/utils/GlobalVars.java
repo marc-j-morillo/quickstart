@@ -21,5 +21,8 @@ public class GlobalVars {
     public static int gardenTimeout = 2500;
     public static double doubleParkSpeed = 0.7; // RedSolo3TipPartnerPark's last park path runs at this fraction of normal speed
     public static double flowerIntakeSpeed = 0.5; // paths into a flower run at this fraction of normal speed (0-1]
+    public static double gardenIntakeSpeed = 0.7;
     public static double flowerHeadingEnd = 0.75; // paths into a flower finish turning at this fraction of the path
+
+    public static double allianceIntakeSpeed = 0.6;
 }

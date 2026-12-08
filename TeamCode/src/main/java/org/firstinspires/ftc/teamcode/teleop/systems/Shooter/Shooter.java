@@ -320,7 +320,7 @@ public class Shooter {
 
     public boolean inRange() {
         // A target of 0 (flywheel off, or not set yet) is never "ready to fire"
-        if (shooterVelocityTarget > 10 && Math.abs(shooterVelocity - shooterVelocityTarget) < fireTolerance) {
+        if (shooterVelocityTarget > 100 && Math.abs(shooterVelocity - shooterVelocityTarget) < 15) {
             return true;
         } else {
             return false;
@@ -332,7 +332,7 @@ public class Shooter {
      * within +-toleranceRpm of its target. Uses the speeds from the last runFlywheel / runLutFlywheel call.
      */
     public boolean inRange(double toleranceRpm) {
-        return shooterVelocityTarget > 10
+        return shooterVelocityTarget > 100
                 && Math.abs(shooterVelocity - shooterVelocityTarget) <= rpmToTicksPerSecond(toleranceRpm);
     }
 
