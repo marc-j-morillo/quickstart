@@ -62,8 +62,8 @@ public class A_RedSoloThreeTip extends LinearOpMode {
         return poseFactory.of(GoalTargets.fieldWidth - x, y, 180 - headingDeg);
     }
 
-    private final Pose start = pose(40.67, 5.7, 180);
-    private final Pose intakeGarden = pose(6.948, 5.7, 180);
+    private final Pose start = pose(53.2, 6.7, 180);
+    private final Pose intakeGarden = pose(8.2, 7, 180);
     private final Pose shootGarden = pose(35, 115, 60);
     private final Pose shootGardenControl1 = pose(29.9408, 17.077, 0);
     private final Pose shootGardenControl2 = pose(31.0569, 90.8745, 0);
@@ -72,7 +72,7 @@ public class A_RedSoloThreeTip extends LinearOpMode {
     private final Pose shootGardenSegment2End = pose(35, 115, 75);
     private final Pose shootGardenSegment4Start = pose(35, 115, 84.1173);
     private final Pose shootGardenSegment4End = pose(35, 115, 60);
-    private final Pose intakeLeftFlower = pose(47.17, 126.651, 90);
+    private final Pose intakeLeftFlower = pose(47.17, 124.651, 90);
     private final Pose intakeLeftFlowerControl1 = pose(46.6663, 114.8244, 0);
     private final Pose intakeLeftFlowerSegment1Start = pose(47.17, 126.651, 60);
     private final Pose intakeLeftFlowerSegment1End = pose(47.17, 126.651, 90);
@@ -81,16 +81,16 @@ public class A_RedSoloThreeTip extends LinearOpMode {
     private final Pose shootLeftFlower = pose(35, 115, 60);
     private final Pose shootLeftFlowerControl1 = pose(47.1412, 113.7963, 0);
     private final Pose drivetoAlliancePreloadsStart = pose(35, 115, 60);
-    private final Pose drivetoAlliancePreloads = pose(5.8, 63.6226, 90);
+    private final Pose drivetoAlliancePreloads = pose(7, 63.6226, 90);
     private final Pose drivetoAlliancePreloadsControl1 = pose(36.9033, 87.8168, 0);
     private final Pose drivetoAlliancePreloadsControl2 = pose(26.5256, 53.2432, 0);
-    private final Pose intakeAlliancePreloads = pose(5.8, 92, 90);
+    private final Pose intakeAlliancePreloads = pose(7, 92, 90);
     private final Pose shootAlliancePreloads = pose(40, 25, 128.9348);
     private final Pose shootAlliancePreloadsControl1 = pose(7.0779, 65.7501, 0);
     private final Pose shootAlliancePreloadsSegment1Heading = pose(40, 25, 90);
     private final Pose shootAlliancePreloadsSegment2Start = pose(40, 25, 90);
     private final Pose shootAlliancePreloadsSegment2End = pose(40, 25, 100);
-    private final Pose intakeAllianceFlower = pose(14.4593, 46.67, 180);
+    private final Pose intakeAllianceFlower = pose(19.8, 46.67, 180);
     private final Pose intakeAllianceFlowerControl1 = pose(26.5785, 47.808, 0);
     private final Pose intakeAllianceFlowerSegment1Start = pose(14.4593, 46.67, 130);
     private final Pose intakeAllianceFlowerSegment1End = pose(14.4593, 46.67, 180);
