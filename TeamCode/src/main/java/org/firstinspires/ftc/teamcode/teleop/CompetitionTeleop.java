@@ -53,7 +53,7 @@ import java.util.List;
  *   right trigger / left trigger  hood offset +0.01 / -0.01 (servo position, added to the LUT hood)
  *   dpad right / dpad left ...... turret offset 3 degrees right / left
  *   dpad up ..................... heading only: back against a wall, facing +y (heading = 90 deg)
- *   a ........................... reset all offsets to 0 (turret, rpm, hood)
+ *   a ........................... reset the offsets (turret and rpm to 0, hood to Shooter.defaultHoodOffset)
  *   y ........................... toggle the flower wedge up / down (positions: Intake left/right WedgeUp / WedgeDown)
  *
  * Loop time: manual bulk reads (one read per hub per loop), battery voltage read every
@@ -232,7 +232,7 @@ public abstract class CompetitionTeleop extends OpMode {
      *   dpad right ........... [init] turret offset turretOffsetStepDeg (3 deg) right
      *   dpad left ............ [init] turret offset turretOffsetStepDeg (3 deg) left
      *   dpad up .............. [init] heading only = wallHeadingDeg (90 deg, back against a wall facing +y)
-     *   a .................... [init] reset turret, rpm and hood offsets to 0
+     *   a .................... [init] reset turret and rpm offsets to 0, hood offset to Shooter.defaultHoodOffset
      *   y .................... [init] toggle the flower wedge up / down (same as gamepad1 left bumper)
      *   start ................ [init] relocalize to the relocalize pose (same as gamepad1 start)
      *   unused: b, x, back, dpad down, both sticks, stick buttons
@@ -259,7 +259,7 @@ public abstract class CompetitionTeleop extends OpMode {
         if (gamepad2.aWasPressed()) {
             Shooter.turretAngleOffset = 0;
             Shooter.velocityOffsetRpm = 0;
-            Shooter.hoodOffset = 0;
+            Shooter.hoodOffset = Shooter.defaultHoodOffset;
         }
 
         // ----- gamepad2: flower wedge (the servos are set in loop()) -----

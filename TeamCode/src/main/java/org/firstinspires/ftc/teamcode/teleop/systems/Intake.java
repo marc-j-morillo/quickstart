@@ -97,7 +97,20 @@ public class Intake {
     public static double directIntakeTransferPower = .8; // transfer while intaking (stops when it stalls)
     public static double directFeedTransferPower = .65;     // transfer while shooting (no stall check)
     public static double directOuttakePower = -1;
-    public static double transferStallMilliamps = 5000;   // transfer current above this while intaking = it's full
+
+    // Velocity mode: true = the direct-control methods use setVelocity with the speeds below (motor encoder
+    // ticks/s, RUN_USING_ENCODER, so the speed holds as the battery drops); false = setPower with the powers above.
+    // Needs the intake and transfer encoder cables plugged in: without them the velocity reads 0 and the motor runs
+    // at full power. A motor's top speed is about 2800 ticks/s with no load (28 ticks per motor rev x ~6000 rpm),
+    // so asking for more than that just runs at full power. Autos (update()) always use setPower.
+    public static boolean useVelocity = true;
+    public static double directIntakeVelocity = 2800;          // intake while intaking
+    public static double directFeedIntakeVelocity = 3000;      // intake while shooting
+    public static double directIntakeTransferVelocity = 2000;  // transfer while intaking (stops when it stalls)
+    public static double directFeedTransferVelocity = 2200;    // transfer while shooting (no stall check)
+    public static double directOuttakeVelocity = -2800;
+
+    public static double transferStallMilliamps = 5000 ;   // transfer current above this while intaking = it's full
     public static int stallCheckEveryLoops = 5;           // current isn't in the bulk read, so don't read it every loop
 
     // -------------- Auto stall check (update(boolean)) --------------
@@ -113,6 +126,7 @@ public class Intake {
     private int stallCheckCount = 0;
     private final ElapsedTime transferRunTime = new ElapsedTime(); // since the transfer last started running
     private boolean transferWasRunning = false;
+    private boolean motorsInVelocityMode = false; // the constructor starts them in RUN_WITHOUT_ENCODER
 
 
 
@@ -211,6 +225,7 @@ public class Intake {
         }
 
         // Write after the switch so this loop's state is applied this loop
+        setVelocityMode(false);
         intake.setPower(intakePower);
         transferMotor.setPower(transferPower);
         transferPollenBlocker.setPosition(blockerPosition);
@@ -293,6 +308,7 @@ public class Intake {
         }
 
         // Write after the switch so this loop's state is applied this loop
+        setVelocityMode(false);
         intake.setPower(intakePower);
         transferMotor.setPower(transferPower);
         transferPollenBlocker.setPosition(blockerPosition);
@@ -307,24 +323,32 @@ public class Intake {
                 && transferMotor.getCurrent(CurrentUnit.MILLIAMPS) > transferStallMilliamps) {
             transferFull = true;
         }
-        setRollers(directIntakePower, transferFull ? 0 : directIntakeTransferPower);
+        setRollers(directIntakePower, transferFull ? 0 : directIntakeTransferPower,
+                directIntakeVelocity, transferFull ? 0 : directIntakeTransferVelocity);
     }
 
     /** Shooting: feed everything into the flywheel, no stall check (the transfer is emptying). */
     public void runFeed() {
         transferFull = false;
-        setRollers(directFeedIntakePower, directFeedTransferPower);
+        setRollers(directFeedIntakePower, directFeedTransferPower, directFeedIntakeVelocity, directFeedTransferVelocity);
     }
 
     /** Push everything back out. */
     public void runOuttake() {
         transferFull = false;
-        setRollers(directOuttakePower, directOuttakePower);
+        setRollers(directOuttakePower, directOuttakePower, directOuttakeVelocity, directOuttakeVelocity);
     }
 
-    /** Intake and transfer off (keeps the "transfer full" flag). */
+    /**
+     * Intake and transfer off (keeps the "transfer full" flag). Always setPower(0), so the rollers coast to a stop
+     * (FLOAT) instead of the velocity controller braking them.
+     */
     public void stopRollers() {
-        setRollers(dormant, dormant);
+        setVelocityMode(false);
+        intakePower = dormant;
+        transferPower = dormant;
+        intake.setPower(dormant);
+        transferMotor.setPower(dormant);
     }
 
     public void setGateOpen(boolean open) {
@@ -341,11 +365,30 @@ public class Intake {
         return transferFull;
     }
 
-    private void setRollers(double intakePower, double transferPower) {
+    /** Powers are used when useVelocity is false, velocities (ticks/s) when it's true. */
+    private void setRollers(double intakePower, double transferPower, double intakeVelocity, double transferVelocity) {
         this.intakePower = intakePower;
         this.transferPower = transferPower;
-        intake.setPower(intakePower);
-        transferMotor.setPower(transferPower);
+        setVelocityMode(useVelocity);
+        if (useVelocity) {
+            intake.setVelocity(intakeVelocity);
+            transferMotor.setVelocity(transferVelocity);
+        } else {
+            intake.setPower(intakePower);
+            transferMotor.setPower(transferPower);
+        }
+    }
+
+    /**
+     * RUN_USING_ENCODER for setVelocity, RUN_WITHOUT_ENCODER for setPower (setPower in RUN_USING_ENCODER would be
+     * a fraction of top speed, not a power). Only sends the mode to the hub when it changes.
+     */
+    private void setVelocityMode(boolean velocity) {
+        if (velocity == motorsInVelocityMode) return;
+        DcMotor.RunMode mode = velocity ? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER;
+        intake.setMode(mode);
+        transferMotor.setMode(mode);
+        motorsInVelocityMode = velocity;
     }
 
     /** Returns whether the wedge should be down, toggled with the left bumper. */

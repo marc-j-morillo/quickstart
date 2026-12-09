@@ -81,6 +81,9 @@ public class Shooter {
     @IgnoreConfigurable public static double turretAngleOffset = 0; // degrees, + = counterclockwise (left)
     @IgnoreConfigurable public static double velocityOffsetRpm = 0; // rpm, added to the shooting speed
     public static double hoodOffset = 0;        // hood servo position, added to the LUT hood
+    // hoodOffset starts at this whenever a Shooter is created (and gamepad2 a in the teleop goes back to it).
+    // Set it in Panels or with the Robot Settings opmode.
+    public static double defaultHoodOffset = 0.07;
 
     // Constant hood addition (servo position), added to every hood command on top of the LUT hood, hoodTrim and
     // hoodOffset, for both configs. Not baked into new LutTuner points, so tuned points stay right while it's on.
@@ -148,7 +151,7 @@ public class Shooter {
 
         turretAngleOffset = 0;
         velocityOffsetRpm = 0;
-        hoodOffset = 0.07;
+        hoodOffset = defaultHoodOffset;
         GoalTargets.leftSide = false;
     }
 
