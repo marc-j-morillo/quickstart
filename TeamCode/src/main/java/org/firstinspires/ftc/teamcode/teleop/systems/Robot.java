@@ -114,6 +114,7 @@ public class Robot {
 
         // Autos pass this same follower's pose (after follower.update()), so its velocity matches the pose
         FollowerPose.update(currentPose, drive.follower.velocity());
+        drive.publishDriveState(); // braking at a path end -> shoot on the move predicts the slowdown
         shooter.update(voltageMultiplier, false);
 
         // Automatically change from POWER_SHOOTER to SHOOT when the shooter is at the target velocity.

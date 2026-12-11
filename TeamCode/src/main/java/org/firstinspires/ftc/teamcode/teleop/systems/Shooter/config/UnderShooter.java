@@ -28,11 +28,11 @@ public class UnderShooter {
         values.shooter2Inverted = false; // reversed from CRShooter
 
         // -------------- Flywheel PIDF --------------
-        values.shooterP = 0.012;
+        values.shooterP = 0.004;
         values.shooterI = 0;
         values.shooterD = 0;
-        values.kV = .00037;
-        values.kS = .04;
+        values.kV = .00035;
+        values.kS = .039;
 
         values.notShootingTolerance = 50;
         values.poweringTolerance = 40;
@@ -50,51 +50,70 @@ public class UnderShooter {
         };
         // 1.8x CRShooter's speeds
         values.lutVelocities = new double[]{
-                1800, //  0 in (empty slot, ignored) - 0
-                1815, // 20 in - 1
-                1860, // 25 in - 2
-                1900, // 30 in - 3
-                1935, // 35 in - 4
-                1960, // 40 in - 5
-                1980, // 45 in - 6
-                1985, // 50 in - 7
-                1990, // 55 in - 8
-                2025, // 60 in - 9
-                2050, // 65 in - 10
-                2075, // 70 in - 11
+                1900, //  0 in (empty slot, ignored) - 0
+                1900, // 20 in - 1
+                1920, // 25 in - 2
+                1945, // 30 in - 3
+                1960, // 35 in - 4
+                1985, // 40 in - 5
+                2010, // 45 in - 6
+                2045, // 50 in - 7
+                2075, // 55 in - 8
+                2100, // 60 in - 9
+                2135, // 65 in - 10
+                2170, // 70 in - 11
         };
         values.lutHoods = new double[]{
-                1, //  0 in (empty slot, ignored) - 0
-                1, // 20 in - 1
-                0.73, // 25 in - 2
-                0.6, // 30 in - 3
-                0.5, // 35 in - 4
-                0.45, // 40 in - 5
-                0.4, // 45 in - 6
-                0.35, // 50 in - 7
-                0.3, // 55 in - 8
-                0.25, // 60 in - 9
-                0.2, // 65 in - 10
-                0, // 70 in - 11
+                .7, //  0 in (empty slot, ignored) - 0
+                .6, // 20 in - 1
+                0.5, // 25 in - 2
+                0.32, // 30 in - 3
+                0.15, // 35 in - 4
+                0.075, // 40 in - 5
+                0.0, // 45 in - 6
+                0.0, // 50 in - 7
+                0.0, // 55 in - 8
+                0.0, // 60 in - 9
+                0.0, // 65 in - 10
+                0.0, // 70 in - 11
         };
 
         values.useShootingKpLut = true;
         values.lutShootingKps = new double[]{
-                0.007, //  0 in (empty slot, ignored) - 0
-                0.0072, // 20 in - 1
-                0.0078, // 25 in - 2
-                0.0078, // 30 in - 3
-                0.008, // 35 in - 4
-                0.0086, // 40 in - 5
-                0.0089, // 45 in - 6
-                0.009, // 50 in - 7
+                0.004, //  0 in (empty slot, ignored) - 0
+                0.004, // 20 in - 1
+                0.005, // 25 in - 2
+                0.006, // 30 in - 3
+                0.007, // 35 in - 4
+                0.0075, // 40 in - 5
+                0.008, // 45 in - 6
+                0.0085, // 50 in - 7
                 0.009, // 55 in - 8
-                0.009, // 60 in - 9
-                0.009, // 65 in - 10
-                0.009, // 70 in - 11
+                0.01, // 60 in - 9
+                0.012, // 65 in - 10
+                0.012, // 70 in - 11
+        };
+
+        // Ball time of flight (seconds), for shoot on the move.
+        // PLACEHOLDER GUESSES (copied from CRShooter): measure with slow-mo video, then fine-tune while strafing in
+        // ActuallyEverythingLutTest (gamepad2 dpad left / right, a to bake) and copy the printed table in here.
+        values.lutTimesOfFlight = new double[]{
+                0.40, //  0 in (empty slot, ignored) - 0
+                0.40, // 20 in - 1
+                0.42, // 25 in - 2
+                0.44, // 30 in - 3
+                0.46, // 35 in - 4
+                0.48, // 40 in - 5
+                0.50, // 45 in - 6
+                0.52, // 50 in - 7
+                0.54, // 55 in - 8
+                0.56, // 60 in - 9
+                0.58, // 65 in - 10
+                0.60, // 70 in - 11
         };
 
         values.velocityTrim = 0;
         values.hoodTrim = 0;
+        values.timeOfFlightTrim = 0;
     }
 }

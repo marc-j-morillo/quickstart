@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.isR
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose;
@@ -84,7 +85,14 @@ public class Drive {
                 // Rotates the stick by -(heading - driverHeading), so "up" is always away from the driver
                 ? ManualDrive.fieldCentric(forward, strafe, turn, follower.pose().heading(), -Math.toRadians(driverHeading()))
                 : new DrivePowers(forward, strafe, turn);
-        follower.manual(new DrivePowers(powers.forward(), powers.strafe() * strafeMultiplier, powers.turn()));
+        double forwardPower = powers.forward();
+        double strafePower = powers.strafe() * strafeMultiplier;
+        double turnPower = powers.turn();
+        follower.manual(new DrivePowers(forwardPower, strafePower, turnPower));
+
+        // For shoot on the move: the powers the wheels get (mecanum scales them down when the sum is over 1)
+        double scale = Math.max(1, Math.abs(forwardPower) + Math.abs(strafePower) + Math.abs(turnPower));
+        FollowerPose.setManualCommand(forwardPower / scale, strafePower / scale, turnPower / scale);
 
         update();
     }
@@ -112,6 +120,22 @@ public class Drive {
     public void update() {
         follower.update();
         FollowerPose.update(follower.pose(), follower.velocity());
+        publishDriveState();
+    }
+
+    /**
+     * Tells shoot on the move what the follower is doing (FollowerPose.driveState). In manual (teleop) mode drive()
+     * already published the stick powers. Pedro braking at a path end, holding a point or stopped = BRAKING; driving
+     * along a path = UNKNOWN (velocity assumed constant).
+     */
+    public void publishDriveState() {
+        if (follower.manual()) return;
+        if (follower.following()) {
+            boolean braking = follower.algorithm() instanceof Foresight && ((Foresight) follower.algorithm()).isBraking();
+            FollowerPose.setDriveState(braking ? FollowerPose.DriveState.BRAKING : FollowerPose.DriveState.UNKNOWN);
+        } else {
+            FollowerPose.setDriveState(FollowerPose.DriveState.BRAKING);
+        }
     }
 
     public Follower getFollower() {

@@ -13,13 +13,11 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
@@ -51,78 +49,61 @@ import java.util.List;
  *
  * Controls (gamepad1):
  *   left stick / right stick .... drive (field-centric, see fieldCentric) / turn
- *   right trigger ............... intake (with transfer stall detection)
- *   left trigger ................ outtake
- *   a (hold) .................... open the blocker, closed otherwise (gamepad rumbles while it's open)
- *   right bumper (hold) ......... POWER_SHOOTER: flywheel to full LUT speed for the current distance
- *   share ....................... reset pose to your alliance's corner
- *   dpad left ................... reset heading only (keeps x/y)
- *   dpad down ................... toggle the turret servos on / off (off = limp, aiming keeps running)
- *   dpad up ..................... relocalize x/y to the shooting target (keeps heading): park the robot on the target first
+ *   right trigger ............... intake (Intake.runIntake, transfer stall check)
+ *   left trigger ................ outtake (Intake.runOuttake)
+ *   right bumper (hold) ......... shoot, same as CompetitionTeleop: gate opens once the flywheel is within
+ *                                 +-CompetitionTeleop.gateToleranceRpm, feeds (Intake.runFeed) until released,
+ *                                 rumbles while open
+ *   share ....................... reset x/y to your alliance's corner (keeps heading)
+ *   dpad up ..................... heading only = 90 deg, facing +y (keeps x/y)
+ *   dpad right .................. x/y only = relocalizePositionX/Y (70.75, 70.75, keeps heading)
+ *   dpad down ................... flywheel power on / off (the target keeps being computed, only the motor power is cut)
+ *   dpad left ................... turret servos on / off (off = limp, aiming keeps running)
+ *   a ........................... drivetrain on / off (off = 0 power and FLOAT, so it can be pushed by hand)
+ *                                 Flywheel, turret and drivetrain all start OFF: dpad down / dpad left / a turn them on.
  *
  * gamepad2:
- *   dpad up ..................... heading only: back against a wall, facing +y (heading = 90 deg)
+ *   dpad up ..................... heading only = 90 deg (same as gamepad1 dpad up)
  *   y ........................... toggle the flower wedge up / down
+ *   dpad right / left ........... time of flight trim +/- tofTrimStep (shoot on the move)
+ *   a ........................... bake the trim into the time-of-flight slot nearest the current distance, trim -> 0
+ *   left / right bumper (hold) .. strafe left / right at tofTestStrafePower, robot-centric (needs the drivetrain on)
+ *
+ * Tuning time of flight (shoot on the move), active config's lutTimesOfFlight:
+ *   1. Park at a table distance (e.g. 45 in) with the robot's side facing the goal, so strafing moves it
+ *      sideways across the shot. Drivetrain, flywheel and turret on.
+ *   2. Hold a gamepad2 bumper to strafe, and hold gamepad1 right bumper to shoot while moving.
+ *   3. Balls land BEHIND the motion (toward where the robot came from): time of flight too short -> dpad right.
+ *      Balls land AHEAD of the motion: too long -> dpad left. Repeat both directions until they go in.
+ *   4. gamepad2 a bakes it into the slot; copy the printed table into UnderShooter (Panels edits don't persist).
+ *   Check first: standing still should still score (ShootOnTheMove.enabled off/on makes no difference when still).
  *
  * Notes:
- *   - Shooter.update zeroes the flywheel P and kV terms while isDriving is true, so the flywheel
- *     only spins up when the drive sticks are released.
- *   - Without the bumper the Shooter idles the flywheel at Shooter.config().idleVelocity (that is how the real
- *     robot behaves); the bumper spins it up to the LUT speed.
+ *   - Like CompetitionTeleop, the flywheel always runs at the LUT speed for the current distance (no idle speed),
+ *     with the shooting kP table while shooting.
  */
 @TeleOp(name = "ActuallyEverythingLutTest", group = "TeleOp")
 @Configurable
 public class ActuallyEverythingLutTest extends OpMode {
-    //  ------------- BLOCKER -------------
-
-    public Servo blocker;
-
-    //SERVO STATES
-    public static final double blockerOpen = 0.6;
-    public static final double blockerClosed = 0.85;
-    public double blockerPosition = blockerClosed;
-
-    //  ------------- FLOWER WEDGE -------------
-    // Positions come from Intake (left/right WedgeUp / WedgeDown, editable in Panels). Starts up.
-    private Servo flowerWedgeLeft, flowerWedgeRight;
+    //  ------------- INTAKE (Intake subsystem: rollers, gate, flower wedge) -------------
+    // Same values and behavior as the competition teleop: Intake's directIntake* / directFeed* / directOuttake*
+    // powers or velocities (Intake.useVelocity), its transfer stall check, motor directions, gate and wedge positions.
+    private Intake intake;
+    private boolean shooting = false; // gate latched open: set once the flywheel is at speed, cleared on bumper release
     private boolean flowerWedgeIsDown = false;
     private boolean rumbling = false;
-
-    //  ------------- INTAKE -------------
-
-    public DcMotorEx transferMotor;
-    public DcMotorEx intakeMotor;
-    public double intakePower = dormant;
-    public double transferPower = dormant;
-
-    public static double intakeStallDraw = 7000;
-    public boolean transferFull = false;
-    public double loopCount = 0;
-    public double transferCurrent = 0; // mA, only read for the stall check (current isn't in the bulk read)
 
     private List<LynxModule> hubs;
     private final LoopTimer loopTimer = new LoopTimer();
     private double voltage = 0;
     private final ElapsedTime voltageTimer = new ElapsedTime();
 
-    // Motor directions (checked on the robot with the motors in the correct ports): intake reversed, transfer forward.
-    // If the intake or transfer spins backwards on your robot, flip the matching constant.
-    public static final boolean transferReversed = false;
-    public static final boolean intakeReversed = true;
-
-    //MOTOR POWERS
-    public static double dormant = 0;
-    public static double intaking = .8;
-    public double outtaking = intaking * -1;
-    public static double transferMult = 0.65;
-
-    public double semiTransferring = intaking * transferMult;
-
 
     // ------------- DRIVETRAIN (plain mecanum, no Pedro) -------------
     private DcMotorEx leftFront, leftRear, rightFront, rightRear;
 
     public boolean isDriving = false;
+    private boolean drivetrainEnabled = false; // gamepad1 a toggles; starts off
     public static final double stickThreshold = 0.05; // for isDriving calcs
 
     // Field-centric: the left stick drives relative to the driver, not the robot.
@@ -155,11 +136,20 @@ public class ActuallyEverythingLutTest extends OpMode {
 
 
     // ------------- AIM TARGET -------------
-    public static boolean useCustomTarget = false;
+    public static boolean useCustomTarget = true;
     // Default = center of the field (141.5 x 141.5 in field, so the middle is 70.75, 70.75).
     // Same frame as the localizer: inches, corner origin, 0 deg = +x, counterclockwise positive.
-    public static double targetX = 57;
-    public static double targetY = 51;
+    public static double targetX = 60;
+    public static double targetY = 83;
+
+    // gamepad1 dpad right sets x/y here (keeps heading). Default = middle of the field.
+    public static double relocalizePositionX = 70.75;
+    public static double relocalizePositionY = 70.75;
+
+
+    // ------------- TIME OF FLIGHT TUNING (gamepad2) -------------
+    public static double tofTrimStep = 0.02;        // seconds per dpad press
+    public static double tofTestStrafePower = 0.3;  // ~25-30 in/s; the correction is capped at ShootOnTheMove.maxSpeed
 
 
     @Override
@@ -168,31 +158,8 @@ public class ActuallyEverythingLutTest extends OpMode {
         hubs = BulkReads.enableManual(hardwareMap); // one bulk read per hub per loop
         GlobalVars.isRed = isRedAlliance;
 
-        // ----- Blocker -----
-        blocker = hardwareMap.get(Servo.class, "transferPollenBlocker");
-        blocker.setDirection(Servo.Direction.FORWARD);
-
-        // ----- Flower wedge -----
-        if (Intake.flowerWedgeEnabled) {
-            flowerWedgeLeft = hardwareMap.get(Servo.class, "flowerWedgeLeft");
-            flowerWedgeRight = hardwareMap.get(Servo.class, "flowerWedgeRight");
-            flowerWedgeRight.setDirection(Servo.Direction.REVERSE);
-        }
-
-        // ----- Intake -----
-        transferMotor = hardwareMap.get(DcMotorEx.class, "transferMotor");
-        transferMotor.setDirection(transferReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
-
-        transferMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        transferMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-
-        intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
-        intakeMotor.setDirection(intakeReversed ? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
-
-        intakeMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        // ----- Intake (gate closed, wedge up) -----
+        intake = new Intake(hardwareMap);
 
         // ----- Drivetrain (EDIT names/directions if they differ from your Pedro Constants) -----
         leftFront = hardwareMap.get(DcMotorEx.class, "frontLeft");
@@ -207,8 +174,8 @@ public class ActuallyEverythingLutTest extends OpMode {
 
         for (DcMotorEx m : new DcMotorEx[]{leftFront, leftRear, rightFront, rightRear}) {
             m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
+        setDrivetrainEnabled(false); // starts off: gamepad1 a turns it on
 
         // ----- Pinpoint (EDIT pod type / encoder directions to match your hardware) -----
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
@@ -227,6 +194,9 @@ public class ActuallyEverythingLutTest extends OpMode {
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         shooter = new Shooter(hardwareMap);
+        // Start with the flywheel power and the turret servos off: dpad down / dpad left turn them on
+        shooter.setFlywheelOutputEnabled(false);
+        shooter.setTurretOutputEnabled(false);
     }
 
     @Override
@@ -253,25 +223,26 @@ public class ActuallyEverythingLutTest extends OpMode {
         seedPinpointPose(); // no-op once seeded
 
         if (gamepad1.shareWasPressed()) {
-            if (isRed) setFieldPose(113.520177165, 136.4, 90);
-            else setFieldPose(31.479822835, 136.4, 90);
+            // x/y only: keeps the current heading
+            if (isRed) setFieldPose(113.520177165, 136.4, FollowerPose.botHeading);
+            else setFieldPose(31.479822835, 136.4, FollowerPose.botHeading);
         }
-        if (gamepad1.dpadLeftWasPressed()) {
-            setFieldPose(FollowerPose.botX, FollowerPose.botY, isRed ? 0 : 180);
+        if (gamepad1.dpadUpWasPressed() || gamepad2.dpadUpWasPressed()) {
+            // Heading only: 90 deg (facing +y) for both alliances, x/y are left alone
+            setFieldPose(FollowerPose.botX, FollowerPose.botY, 90);
         }
-        if (gamepad2.dpadUpWasPressed()) {
-            // Heading only: back flat against a wall that runs along x, facing +y. x/y are left alone.
-            pinpoint.setHeading(90, AngleUnit.DEGREES);
+        if (gamepad1.dpadRightWasPressed()) {
+            // x/y only: the middle of the field (relocalizePositionX/Y), keeps the heading
+            setFieldPose(relocalizePositionX, relocalizePositionY, FollowerPose.botHeading);
         }
         if (gamepad1.dpadDownWasPressed()) {
+            // Only the flywheel motor power turns off: the target and controller keep running
+            shooter.setFlywheelOutputEnabled(!shooter.isFlywheelOutputEnabled());
+        }
+        if (gamepad1.aWasPressed()) setDrivetrainEnabled(!drivetrainEnabled);
+        if (gamepad1.dpadLeftWasPressed()) {
             // Only the turret servo signal turns off: the Shooter keeps aiming, so it's back on target when re-enabled
             shooter.setTurretOutputEnabled(!shooter.isTurretOutputEnabled());
-        }
-        if (gamepad1.dpadUpWasPressed()) {
-            // Robot is sitting on the shooting target: snap x/y there, leave the Pinpoint heading alone
-            pinpoint.setPosX(aimX(), DistanceUnit.INCH);
-            pinpoint.setPosY(aimY(), DistanceUnit.INCH);
-
         }
 
         updateLocalizer();
@@ -279,68 +250,41 @@ public class ActuallyEverythingLutTest extends OpMode {
         // ================= DRIVETRAIN =================
         driveMecanum();
 
-        // ================= BLOCKER =================
-        loopCount++;
-        loopCount %= 5;
-        blockerPosition = gamepad1.a ? blockerOpen : blockerClosed; // open only while a is held
-        blocker.setPosition(blockerPosition);
+        // ================= GATE (same as CompetitionTeleop) =================
+        // Right bumper held: wait until the flywheel is within +-CompetitionTeleop.gateToleranceRpm of its target,
+        // then open the gate and feed until the bumper is released (latched, so the speed dip from each ball doesn't
+        // close it mid-volley). inRange uses the speeds from last loop's runLutFlywheel.
+        if (!gamepad1.right_bumper) shooting = false;
+        else if (!shooting && shooter.inRange(CompetitionTeleop.gateToleranceRpm)) shooting = true;
+        intake.setGateOpen(shooting);
 
-        // Rumble gamepad1 the whole time the blocker is open
-        boolean blockerIsOpen = blockerPosition == blockerOpen;
-        if (blockerIsOpen && !rumbling) gamepad1.rumble(Gamepad.RUMBLE_DURATION_CONTINUOUS);
-        if (!blockerIsOpen && rumbling) gamepad1.stopRumble();
-        rumbling = blockerIsOpen;
+        // Rumble gamepad1 the whole time the gate is open
+        if (shooting && !rumbling) gamepad1.rumble(Gamepad.RUMBLE_DURATION_CONTINUOUS);
+        if (!shooting && rumbling) gamepad1.stopRumble();
+        rumbling = shooting;
 
 
         // ================= INTAKE =================
-        if (Shooter.distanceFromLimelightToTagInches > 35) {
-            transferMult = 0.65;
-        } else if (Shooter.distanceFromLimelightToTagInches > 30) {
-            transferMult = 0.57;
-        } else {
-            transferMult = 0.53;
-        }
-
-        outtaking = intaking * -1;
-        semiTransferring = intaking * transferMult;
-
-
-        if (gamepad1.right_trigger > 0.1) {
-            intakePower = intaking;
-            if (!transferFull){
-                if (loopCount == 1) {
-                    transferCurrent = transferMotor.getCurrent(CurrentUnit.MILLIAMPS);
-                    if (transferCurrent > intakeStallDraw) {
-                        transferPower = 0;
-                        transferFull = true;
-                    } else {
-                        transferPower = semiTransferring;
-                    }
-                } else {
-                    transferPower = semiTransferring;
-                }
-            } else {
-                transferPower = 0;
-            }
+        if (shooting) {
+            intake.runFeed();                // feed values, no stall check
+        } else if (gamepad1.right_trigger > 0.1) {
+            intake.runIntake();              // stops the transfer when it stalls
         } else if (gamepad1.left_trigger > 0.1) {
-            transferPower = outtaking;
-            intakePower = outtaking;
-            transferFull = false;
+            intake.runOuttake();
         } else {
-            intakePower = 0;
-            transferPower = 0;
-            transferFull = false;
+            intake.stopRollers();
         }
-
-        transferMotor.setPower(transferPower);
-        intakeMotor.setPower(intakePower);
 
 
         // ================= FLOWER WEDGE =================
         if (gamepad2.yWasPressed()) flowerWedgeIsDown = !flowerWedgeIsDown;
-        if (Intake.flowerWedgeEnabled) {
-            Intake.setFlowerWedge(flowerWedgeLeft, flowerWedgeRight, flowerWedgeIsDown);
-        }
+        intake.setFlowerWedgeDown(flowerWedgeIsDown);
+
+
+        // ================= TIME OF FLIGHT TUNING =================
+        if (gamepad2.dpadRightWasPressed()) Shooter.config().timeOfFlightTrim += tofTrimStep;
+        if (gamepad2.dpadLeftWasPressed()) Shooter.config().timeOfFlightTrim -= tofTrimStep;
+        if (gamepad2.aWasPressed()) bakeTimeOfFlightTrim(ShootOnTheMove.goalDistance);
 
 
         // ================= SHOOTER (LUT) =================
@@ -349,18 +293,15 @@ public class ActuallyEverythingLutTest extends OpMode {
         Shooter.targetOverrideX = targetX;
         Shooter.targetOverrideY = targetY;
 
-        // Shooter's flywheel target comes from Robot.transportState: hold right bumper for a full-speed shot
-        Robot.transportState = gamepad1.right_bumper
-                ? Robot.TransportState.POWER_SHOOTER
-                : Robot.TransportState.HOME;
-
         // Voltage isn't in the bulk read, so only read it every Robot.voltageReadIntervalMs
         if (voltage == 0 || voltageTimer.milliseconds() >= Robot.voltageReadIntervalMs) {
             voltage = voltageSensor.getVoltage();
             voltageTimer.reset();
         }
         double voltageMultiplier = Robot.nominalVoltage / voltage;
-        shooter.update(voltageMultiplier, isDriving);
+        // Same as CompetitionTeleop: aim every loop, flywheel always at the LUT speed (shooting kP while shooting)
+        shooter.updateAim();
+        shooter.runLutFlywheel(shooting, voltageMultiplier);
 
 
         // ================= TELEMETRY =================
@@ -375,6 +316,14 @@ public class ActuallyEverythingLutTest extends OpMode {
                 ShootOnTheMove.poseDiffVelX, ShootOnTheMove.poseDiffVelY, ShootOnTheMove.poseDiffTurnRate));
         telemetry.addData("SOTM aim shift (deg) / dist shift (in)", String.format("%+.1f / %+.1f",
                 ShootOnTheMove.aimShiftDeg, ShootOnTheMove.distanceShift));
+        telemetry.addData("SOTM speed now -> at release (in/s)", String.format("%.1f -> %.1f  (%s)",
+                Math.hypot(ShootOnTheMove.velX, ShootOnTheMove.velY),
+                Math.hypot(ShootOnTheMove.releaseVelX, ShootOnTheMove.releaseVelY), ShootOnTheMove.motionModel));
+        telemetry.addData("Time of flight (s) = LUT + trim", String.format("%.2f + %+.2f  (used: %.2f)",
+                shooter.timeOfFlightLut.get(ShootOnTheMove.goalDistance), Shooter.config().timeOfFlightTrim,
+                ShootOnTheMove.timeOfFlight));
+        telemetry.addData("Time of flight slot (gamepad2 a bakes)", tofSlotLabel(ShootOnTheMove.goalDistance));
+        telemetry.addData("lutTimesOfFlight", tofTableText());
         telemetry.addData("Turret commanded / encoder (deg)", String.format("%+.1f / %+.1f",
                 TurretPollen.positionToAngle(Shooter.turretTargetPositionPollen), Shooter.turretMeasuredAnglePollen));
         telemetry.addData("Robot x / y (in) / heading (deg) (odometry)", String.format("%.1f / %.1f / %.1f",
@@ -382,11 +331,10 @@ public class ActuallyEverythingLutTest extends OpMode {
         telemetry.addLine();
 
         telemetry.addLine("VALUES:");
-        telemetry.addData("Blocker position: ", blockerPosition);
+        telemetry.addData("Gate open (shooting)", shooting);
         telemetry.addData("Flower wedge (gamepad2 y)", flowerWedgeIsDown ? "DOWN" : "UP");
-        telemetry.addData("Blocker is open (t/f): ", blockerPosition == blockerOpen);
-        telemetry.addData("Transfer power: ", transferPower);
-        telemetry.addData("Transfer current (last stall check, mA): ", transferCurrent);
+        telemetry.addData("Intake / transfer", Intake.useVelocity ? "setVelocity" : "setPower");
+        telemetry.addData("Transfer full (stall check)", intake.isTransferFull());
 
         telemetry.addLine("LOCALIZER:");
         telemetry.addData("Pinpoint pose seeded", pinpointSeeded);
@@ -400,14 +348,15 @@ public class ActuallyEverythingLutTest extends OpMode {
         double distance = Shooter.distanceFromLimelightToTagInches;
 
         telemetry.addLine("SHOOTER (LUT):");
-        telemetry.addData("Transport state", Robot.transportState);
         telemetry.addData("Aiming at", useCustomTarget ? "custom target" : "goal");
-        telemetry.addData("Turret output (dpad down)", shooter.isTurretOutputEnabled() ? "ON" : "OFF");
+        telemetry.addData("Drivetrain (a)", drivetrainEnabled ? "ON" : "OFF");
+        telemetry.addData("Flywheel power (dpad down)", shooter.isFlywheelOutputEnabled() ? "ON" : "OFF");
+        telemetry.addData("Turret output (dpad left)", shooter.isTurretOutputEnabled() ? "ON" : "OFF");
         telemetry.addData("Turret servo target", Shooter.turretTargetPositionPollen);
         telemetry.addData("Hood target", Shooter.hoodPollenPosition);
         telemetry.addData("Hood = LUT + trim + constant", "%.3f + %.3f + %.3f",
                 Shooter.lutHood, Shooter.config().hoodTrim, Shooter.hoodConstantAddition);
-        telemetry.addData("In range (ready to fire)", shooter.inRange());
+        telemetry.addData("In range (gate can open)", shooter.inRange(CompetitionTeleop.gateToleranceRpm));
 
         telemetry.addLine("LUT LIMITS:");
         telemetry.addData("Velocity LUT points", shooter.velocityLut.size());
@@ -443,6 +392,48 @@ public class ActuallyEverythingLutTest extends OpMode {
         if (dAbove == dBelow) return String.format("at index %d (%.0f in)", below, dBelow);
         return String.format("%d (%.0f in) - %d (%.0f in), %.0f%% of the way",
                 below, dBelow, above, dAbove, 100 * (distance - dBelow) / (dAbove - dBelow));
+    }
+
+    // ------------------------------------------------------------------
+    // Time of flight tuning
+    // ------------------------------------------------------------------
+
+    /** Index of the active config's time-of-flight slot nearest the distance, or -1 if the table is empty. */
+    private static int nearestTofSlot(double distance) {
+        ShooterConfig c = Shooter.config();
+        int points = Math.min(c.lutDistances.length, c.lutTimesOfFlight.length);
+        int best = -1;
+        for (int i = 0; i < points; i++) {
+            if (c.lutDistances[i] <= 0) continue; // empty slot
+            if (best < 0 || Math.abs(c.lutDistances[i] - distance) < Math.abs(c.lutDistances[best] - distance)) best = i;
+        }
+        return best;
+    }
+
+    /** Adds the trim to the nearest slot (rounded to 0.01 s) and zeroes the trim. */
+    private void bakeTimeOfFlightTrim(double distance) {
+        ShooterConfig c = Shooter.config();
+        int slot = nearestTofSlot(distance);
+        if (slot < 0) return;
+        double[] times = c.lutTimesOfFlight.clone(); // new array, so the Shooter sees the change and rebuilds
+        times[slot] = Math.max(0, Math.round((times[slot] + c.timeOfFlightTrim) * 100) / 100.0);
+        c.lutTimesOfFlight = times;
+        c.timeOfFlightTrim = 0;
+    }
+
+    private static String tofSlotLabel(double distance) {
+        int slot = nearestTofSlot(distance);
+        if (slot < 0) return "table is empty";
+        ShooterConfig c = Shooter.config();
+        return String.format("index %d (%.0f in) = %.2f s", slot, c.lutDistances[slot], c.lutTimesOfFlight[slot]);
+    }
+
+    /** The active config's table, ready to copy into UnderShooter / CRShooter. */
+    private static String tofTableText() {
+        StringBuilder text = new StringBuilder("{");
+        double[] times = Shooter.config().lutTimesOfFlight;
+        for (int i = 0; i < times.length; i++) text.append(i == 0 ? "" : ", ").append(String.format("%.2f", times[i]));
+        return text.append("}").toString();
     }
 
     // ------------------------------------------------------------------
@@ -502,6 +493,13 @@ public class ActuallyEverythingLutTest extends OpMode {
     // Drivetrain
     // ------------------------------------------------------------------
 
+    /** On: BRAKE at zero power. Off: FLOAT (driveMecanum also sends 0 power while off). */
+    private void setDrivetrainEnabled(boolean enabled) {
+        drivetrainEnabled = enabled;
+        DcMotor.ZeroPowerBehavior behavior = enabled ? DcMotor.ZeroPowerBehavior.BRAKE : DcMotor.ZeroPowerBehavior.FLOAT;
+        for (DcMotorEx m : new DcMotorEx[]{leftFront, leftRear, rightFront, rightRear}) m.setZeroPowerBehavior(behavior);
+    }
+
     /** Mecanum drive, field-centric or robot-centric (fieldCentric). */
     private void driveMecanum() {
         double y = -gamepad1.left_stick_y;       // forward
@@ -517,11 +515,24 @@ public class ActuallyEverythingLutTest extends OpMode {
             x = rotX;
             y = rotY;
         }
+        // Time of flight test: gamepad2 bumpers strafe at a steady robot-centric power (overrides the sticks)
+        if (gamepad2.left_bumper || gamepad2.right_bumper) {
+            x = (gamepad2.right_bumper ? 1 : -1) * tofTestStrafePower; // + = right
+            y = 0;
+            rx = 0;
+        }
         x *= 1.1; // counteracts imperfect strafing
 
         isDriving = Math.abs(gamepad1.left_stick_x) > stickThreshold
                 || Math.abs(gamepad1.left_stick_y) > stickThreshold
                 || Math.abs(gamepad1.right_stick_x) > stickThreshold;
+
+        // Drivetrain off (a): 0 power and FLOAT, so the wheels roll freely and the robot can be pushed by hand
+        if (!drivetrainEnabled) {
+            x = 0;
+            y = 0;
+            rx = 0;
+        }
 
         // Scale so no wheel power exceeds 1 while keeping the ratios
         double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
@@ -530,5 +541,10 @@ public class ActuallyEverythingLutTest extends OpMode {
         leftRear.setPower((y - x + rx) / denominator);
         rightFront.setPower((y - x - rx) / denominator);
         rightRear.setPower((y + x - rx) / denominator);
+
+        // For shoot on the move's braking prediction (Pedro convention: strafe + = left, turn + = counterclockwise).
+        // Off = FLOAT and pushed by hand, so no prediction (velocity assumed constant).
+        if (drivetrainEnabled) FollowerPose.setManualCommand(y / denominator, -x / denominator, -rx / denominator);
+        else FollowerPose.setDriveState(FollowerPose.DriveState.UNKNOWN);
     }
 }

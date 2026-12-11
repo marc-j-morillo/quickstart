@@ -53,7 +53,7 @@ import java.util.List;
  *   right trigger / left trigger  hood offset +0.01 / -0.01 (servo position, added to the LUT hood)
  *   dpad right / dpad left ...... turret offset 3 degrees right / left
  *   dpad up ..................... heading only: back against a wall, facing +y (heading = 90 deg)
- *   a ........................... reset the offsets (turret and rpm to 0, hood to Shooter.defaultHoodOffset)
+ *   a ........................... reset the offsets (turret to 0, rpm and hood to the Robot Settings defaults)
  *   y ........................... toggle the flower wedge up / down (positions: Intake left/right WedgeUp / WedgeDown)
  *
  * Loop time: manual bulk reads (one read per hub per loop), battery voltage read every
@@ -73,7 +73,8 @@ public abstract class CompetitionTeleop extends OpMode {
     public static final double hoodOffsetStep = 0.01;
     public static final double wallHeadingDeg = 90; // gamepad2 dpad up: back against a wall, facing +y
     public static final double triggerThreshold = 0.1;
-    public static final double gateToleranceRpm = 15; // gate opens when the flywheel is within +- this of its target (motor rpm)
+    // Gate opens when the flywheel is within +- this of its target. Motor rpm: 30 rpm = 14 ticks/s (28 ticks per rev).
+    public static final double gateToleranceRpm = 30;
 
     // ------------- SUBSYSTEMS -------------
     private List<LynxModule> hubs;
@@ -123,8 +124,10 @@ public abstract class CompetitionTeleop extends OpMode {
         telemetry.addData("SOTM aim shift (deg) / dist shift (in)", () -> String.format("%+.1f / %+.1f",
                 ShootOnTheMove.aimShiftDeg, ShootOnTheMove.distanceShift));
         telemetry.addData("Aim", () -> LimelightAim.active ? "LIMELIGHT" : "odometry (" + LimelightAim.status + ")");
-        telemetry.addData("Flywheel target / actual (ticks/s)", () -> String.format("%.0f / %.0f %s",
+        // The gate tolerance is in rpm and the speeds in ticks/s, so also show the error in rpm to compare with it
+        telemetry.addData("Flywheel target / actual (ticks/s), error (rpm)", () -> String.format("%.0f / %.0f, %+.0f rpm %s",
                 Shooter.shooterVelocityTarget, Shooter.shooterVelocity,
+                (Shooter.shooterVelocity - Shooter.shooterVelocityTarget) / Shooter.rpmToTicksPerSecond(1),
                 shooter.inRange(gateToleranceRpm) ? "IN RANGE" : ""));
         telemetry.addData("Distance to target (in)",() -> String.format("%.1f", Shooter.distanceFromLimelightToTagInches));
         telemetry.update();
@@ -232,7 +235,7 @@ public abstract class CompetitionTeleop extends OpMode {
      *   dpad right ........... [init] turret offset turretOffsetStepDeg (3 deg) right
      *   dpad left ............ [init] turret offset turretOffsetStepDeg (3 deg) left
      *   dpad up .............. [init] heading only = wallHeadingDeg (90 deg, back against a wall facing +y)
-     *   a .................... [init] reset turret and rpm offsets to 0, hood offset to Shooter.defaultHoodOffset
+     *   a .................... [init] reset turret offset to 0, rpm / hood offsets to Shooter.defaultVelocityOffsetRpm / defaultHoodOffset
      *   y .................... [init] toggle the flower wedge up / down (same as gamepad1 left bumper)
      *   start ................ [init] relocalize to the relocalize pose (same as gamepad1 start)
      *   unused: b, x, back, dpad down, both sticks, stick buttons
@@ -258,7 +261,7 @@ public abstract class CompetitionTeleop extends OpMode {
         if (gamepad2.dpadLeftWasPressed()) Shooter.turretAngleOffset += turretOffsetStepDeg;
         if (gamepad2.aWasPressed()) {
             Shooter.turretAngleOffset = 0;
-            Shooter.velocityOffsetRpm = 0;
+            Shooter.velocityOffsetRpm = Shooter.defaultVelocityOffsetRpm;
             Shooter.hoodOffset = Shooter.defaultHoodOffset;
         }
 

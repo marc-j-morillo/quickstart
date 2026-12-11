@@ -57,12 +57,13 @@ public class ShooterConfig {
 
     // Ball time of flight in SECONDS, by distance (same distances as lutDistances, own slot count like the kP table):
     // from leaving the shooter to reaching the goal. Used by ShootOnTheMove to aim ahead of the robot's motion.
-    // Measure with a slow-motion video: frames from leaving to reaching the goal / the video's fps.
-    // Only CRShooter's table is used (whichever config is active), so UnderShooter leaves this empty.
+    // Measure with a slow-motion video (frames from leaving to reaching the goal / the video's fps), then fine-tune
+    // while moving in ActuallyEverythingLutTest (gamepad2 dpad left / right + a). The active config's table is used.
     // Empty = no ball-flight correction (the lead correction still runs).
     public double[] lutTimesOfFlight = new double[0];
 
     // Added on top of the LUT output (LutTuner adjusts these, then bakes them into a new point)
     public double velocityTrim;
     public double hoodTrim;
+    public double timeOfFlightTrim; // seconds; ActuallyEverythingLutTest adjusts it, then bakes it into a slot
 }

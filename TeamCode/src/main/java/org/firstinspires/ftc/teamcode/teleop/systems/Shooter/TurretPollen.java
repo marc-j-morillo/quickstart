@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop.systems.Shooter;
 
+import org.firstinspires.ftc.teamcode.teleop.systems.utils.RobotSetting;
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -17,7 +19,7 @@ import com.qualcomm.robotcore.util.Range;
 @Configurable
 public class TurretPollen {
     // -------------- Calibration (tick -> angle) --------------
-    public static double centerPosition = 0.5;      // servo position with the turret facing robot-forward (0 deg)
+    @RobotSetting public static double centerPosition = 0.507;      // servo position with the turret facing robot-forward (0 deg)
     // Turret degrees per 1.0 of servo position, negative = higher position turns the turret clockwise (right).
     // Measured at the PWM range below. If you change the PWM range, scale this by (new span / old span),
     // or re-measure with TurretServoTuner.
@@ -25,7 +27,7 @@ public class TurretPollen {
 
     // -------------- Travel limits ("start" and "end" of the turret) --------------
     public static double minPosition = 0;
-    public static double maxPosition = 0.7899; // right (clockwise) limit: -100 deg = 0.5 + 100 / 345
+    public static double maxPosition = 1; // right (clockwise) limit: -100 deg = 0.5 + 100 / 345
 
     // -------------- Per-servo trim, so the two servos don't fight each other --------------
     public static double leftTrim = -0.003;
@@ -88,6 +90,8 @@ public class TurretPollen {
         // tryGet: robots without the encoder still run
         encoder = hardwareMap.tryGet(AnalogInput.class, encoderName);
         applyHardwareConfig();
+        // Output starts on: re-enable in case the last opmode left the signal off (setOutputEnabled(false))
+        turretPollenLeft.setPwmEnable();
     }
 
     /** Applies the direction and PWM range settings. Call again after changing them live. */

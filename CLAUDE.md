@@ -43,7 +43,9 @@ From the repo root, with `JAVA_HOME` pointing at a JDK 21 (Android Studio's bund
   re-picked from the command when it's still). Zero / direction in `TurretServoTuner`.
 - `teleop/systems/Shooter/ShootOnTheMove.java` (branch `shoot-on-the-move`): run by `updateAim`, corrects the aim for robot
   motion (lead by turret lag + virtual goal = goal - velocity x time of flight). Velocity from `FollowerPose.velX/velY/turnRateDeg`
-  (Pinpoint, field frame) or pose differences. Time of flight table: `CRShooter.values.lutTimesOfFlight` (always CRShooter's, whichever config is active).
+  (Pinpoint, field frame) or pose differences. Time of flight table: the active config's `lutTimesOfFlight` + `timeOfFlightTrim`
+  (tuned in the LUT test with gamepad2). `predictMotion` simulates the lead time with Pedro's brake / natural-deceleration
+  constants from `Constants.foresightConfig`, using `FollowerPose.driveState` (set by Drive / Robot / the LUT test).
 - `teleop/systems/Shooter/LimelightAim.java` (branch `shoot-on-the-move`): turret-mounted Limelight override. Inside the
   zone for the current side with the tag seen, `updateAim` uses its turret angle and LUT distance instead of odometry.
 - `teleop/systems/utils/GoalTargets.java`: red goal points (RIGHT / LEFT side), relocalize pose. Blue mirrors red:

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop.systems;
 
+import org.firstinspires.ftc.teamcode.teleop.systems.utils.RobotSetting;
+
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.inAuto;
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.isRed;
 
@@ -102,12 +104,13 @@ public class Intake {
     // ticks/s, RUN_USING_ENCODER, so the speed holds as the battery drops); false = setPower with the powers above.
     // Needs the intake and transfer encoder cables plugged in: without them the velocity reads 0 and the motor runs
     // at full power. A motor's top speed is about 2800 ticks/s with no load (28 ticks per motor rev x ~6000 rpm),
-    // so asking for more than that just runs at full power. Autos (update()) always use setPower.
-    public static boolean useVelocity = true;
+    // so asking for more than that just runs at full power. Autos (update(boolean)) use the two feed velocities in
+    // SHOOT and setPower everywhere else.
+    @RobotSetting public static boolean useVelocity = true;
     public static double directIntakeVelocity = 2800;          // intake while intaking
     public static double directFeedIntakeVelocity = 3000;      // intake while shooting
     public static double directIntakeTransferVelocity = 2000;  // transfer while intaking (stops when it stalls)
-    public static double directFeedTransferVelocity = 2200;    // transfer while shooting (no stall check)
+    public static double directFeedTransferVelocity = 1350;    // transfer while shooting (no stall check)
     public static double directOuttakeVelocity = -2800;
 
     public static double transferStallMilliamps = 5000 ;   // transfer current above this while intaking = it's full
@@ -224,10 +227,18 @@ public class Intake {
                 break;
         }
 
-        // Write after the switch so this loop's state is applied this loop
-        setVelocityMode(false);
-        intake.setPower(intakePower);
-        transferMotor.setPower(transferPower);
+        // Write after the switch so this loop's state is applied this loop.
+        // SHOOT with useVelocity: the same feed speeds as the competition teleop (directFeedIntakeVelocity /
+        // directFeedTransferVelocity), so auto and teleop shots are fed the same way. Every other state uses setPower.
+        boolean feedWithVelocity = useVelocity && Robot.transportState == Robot.TransportState.SHOOT;
+        setVelocityMode(feedWithVelocity);
+        if (feedWithVelocity) {
+            intake.setVelocity(directFeedIntakeVelocity);
+            transferMotor.setVelocity(directFeedTransferVelocity);
+        } else {
+            intake.setPower(intakePower);
+            transferMotor.setPower(transferPower);
+        }
         transferPollenBlocker.setPosition(blockerPosition);
         //transferNectar.setPosition(blockerPosition);
         transferWasRunning = transferPower > 0.1;

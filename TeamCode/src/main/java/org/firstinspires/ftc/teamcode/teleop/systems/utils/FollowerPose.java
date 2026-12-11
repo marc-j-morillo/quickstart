@@ -25,6 +25,32 @@ public class FollowerPose {
     public static double velX = 0, velY = 0, turnRateDeg = 0;
     public static long velocityTimeNanos = 0;
 
+    // What the drivetrain is being told to do, so ShootOnTheMove can predict braking / speeding up (predictMotion).
+    //   MANUAL ... teleop sticks: command* hold the robot-frame powers (motors BRAKE at zero power)
+    //   BRAKING .. stopping with the motors braking (Pedro braking at a path end, holding a point, stopped)
+    //   COASTING . zero power with the motors in FLOAT
+    //   UNKNOWN .. no idea (following a path, pushed by hand): the velocity is assumed to stay the same
+    public enum DriveState { UNKNOWN, MANUAL, BRAKING, COASTING }
+    public static DriveState driveState = DriveState.UNKNOWN;
+    // MANUAL only: robot-frame drive powers, -1..1 after scaling: forward, strafe (+ = left), turn (+ = counterclockwise)
+    public static double commandForward = 0, commandStrafe = 0, commandTurn = 0;
+    public static long driveStateTimeNanos = 0; // when driveState was last set (0 = never)
+
+    public static void setDriveState(DriveState state) {
+        driveState = state;
+        if (state != DriveState.MANUAL) commandForward = commandStrafe = commandTurn = 0;
+        driveStateTimeNanos = System.nanoTime();
+    }
+
+    /** Teleop drive powers actually sent (robot frame, after any scaling): forward, strafe + = left, turn + = CCW. */
+    public static void setManualCommand(double forward, double strafeLeft, double turnCounterclockwise) {
+        commandForward = forward;
+        commandStrafe = strafeLeft;
+        commandTurn = turnCounterclockwise;
+        driveState = DriveState.MANUAL;
+        driveStateTimeNanos = System.nanoTime();
+    }
+
 
     /** Pose only. The velocity is left alone (it goes stale, and ShootOnTheMove falls back to pose differences). */
     public static void update(Pose newPose) {

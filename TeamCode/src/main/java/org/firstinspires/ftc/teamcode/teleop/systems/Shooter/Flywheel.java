@@ -44,6 +44,6 @@ public class Flywheel {
     }
 
     public int getVelocity() {
-        return (int)(shooter1.getVelocity());
+        return (int)(shooter2.getVelocity());
     }
 }

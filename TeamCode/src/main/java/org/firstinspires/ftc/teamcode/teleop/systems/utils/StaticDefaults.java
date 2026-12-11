@@ -112,12 +112,21 @@ public class StaticDefaults {
      * @return the fields that had changed, as "Class.field" (sorted), empty if nothing changed
      */
     public static synchronized List<String> resetAll() {
+        return resetAll(false);
+    }
+
+    /**
+     * Like resetAll(), but with keepRobotSettings the fields marked @RobotSetting (the Robot Settings opmode's values)
+     * keep their current value.
+     */
+    public static synchronized List<String> resetAll(boolean keepRobotSettings) {
         List<String> changed = new ArrayList<>();
         if (!snapshotTaken) return changed;
 
         for (Map.Entry<Field, Saved> entry : savedStatics.entrySet()) {
             Field f = entry.getKey();
             Saved saved = entry.getValue();
+            if (keepRobotSettings && f.isAnnotationPresent(RobotSetting.class)) continue;
             try {
                 if (differs(saved, f.get(null))) {
                     changed.add(f.getDeclaringClass().getSimpleName() + "." + f.getName());

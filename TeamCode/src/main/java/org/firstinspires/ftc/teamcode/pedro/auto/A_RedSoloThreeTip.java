@@ -62,45 +62,51 @@ public class A_RedSoloThreeTip extends LinearOpMode {
         return poseFactory.of(GoalTargets.fieldWidth - x, y, 180 - headingDeg);
     }
 
-    private final Pose start = pose(53.2, 6.7, 180);
-    private final Pose intakeGarden = pose(8.2, 7, 180);
-    private final Pose shootGarden = pose(35, 115, 60);
+    private final Pose start = pose(52.6, 6.4, 180);
+    private final Pose intakeGarden = pose(7.2, 6.8, 180);
+    // Garden and left flower shots: right in front of the left flower (14 in short of intakeLeftFlower, same x), so the
+    // robot drives straight in and straight back out. Heading 20: the left goal is at about -61 deg from here, so the
+    // turret sits at about -81 deg, inside its -100 deg right limit (heading 90 would need -151, out of reach).
+    private final Pose shootGarden = pose(47, 112, 20);
     private final Pose shootGardenControl1 = pose(29.9408, 17.077, 0);
-    private final Pose shootGardenControl2 = pose(31.0569, 90.8745, 0);
-    private final Pose shootGardenSegment1Heading = pose(35, 115, 180);
-    private final Pose shootGardenSegment2Start = pose(35, 115, 180);
-    private final Pose shootGardenSegment2End = pose(35, 115, 75);
-    private final Pose shootGardenSegment4Start = pose(35, 115, 84.1173);
-    private final Pose shootGardenSegment4End = pose(35, 115, 60);
-    private final Pose intakeLeftFlower = pose(47.17, 124.651, 90);
-    private final Pose intakeLeftFlowerControl1 = pose(46.6663, 114.8244, 0);
-    private final Pose intakeLeftFlowerSegment1Start = pose(47.17, 126.651, 60);
-    private final Pose intakeLeftFlowerSegment1End = pose(47.17, 126.651, 90);
-    private final Pose intakeLeftFlowerSegment2Heading = pose(47.17, 126.651, 90);
-    private final Pose shootLeftFlowerStart = pose(47.17, 126.651, 90);
-    private final Pose shootLeftFlower = pose(35, 115, 60);
-    private final Pose shootLeftFlowerControl1 = pose(47.1412, 113.7963, 0);
-    private final Pose drivetoAlliancePreloadsStart = pose(35, 115, 60);
-    private final Pose drivetoAlliancePreloads = pose(7, 63.6226, 90);
-    private final Pose drivetoAlliancePreloadsControl1 = pose(36.9033, 87.8168, 0);
-    private final Pose drivetoAlliancePreloadsControl2 = pose(26.5256, 53.2432, 0);
-    private final Pose intakeAlliancePreloads = pose(7, 92, 90);
-    private final Pose shootAlliancePreloads = pose(40, 25, 128.9348);
+    private final Pose shootGardenControl2 = pose(26.1522, 93.0816, 0);
+    private final Pose shootGardenSegment1Heading = pose(47, 112, 180);
+    private final Pose shootGardenSegment2Start = pose(47, 112, 180);
+    private final Pose shootGardenSegment2End = pose(47, 112, 75);
+    private final Pose shootGardenSegment4Start = pose(47, 112, 60.9); // path tangent where segment 4 starts (t = 0.8976)
+    private final Pose shootGardenSegment4End = pose(47, 112, 70);
+    private final Pose intakeLeftFlower = pose(47, 127.5, 90);
+    private final Pose intakeLeftFlowerControl1 = pose(47, 119, 0);
+    private final Pose intakeLeftFlowerSegment1Start = pose(47, 126, 70);
+    private final Pose intakeLeftFlowerSegment1End = pose(47, 126, 90);
+    private final Pose intakeLeftFlowerSegment2Heading = pose(47, 126, 90);
+    private final Pose shootLeftFlowerStart = pose(47, 126, 90);
+    private final Pose shootLeftFlower = pose(47, 112, 70);
+    private final Pose shootLeftFlowerControl1 = pose(47, 119, 0);
+    private final Pose drivetoAlliancePreloadsStart = pose(47, 112, 20);
+    private final Pose drivetoAlliancePreloads = pose(6, 56.6226, 90);
+    private final Pose drivetoAlliancePreloadsControl1 = pose(18.1975, 91.2501, 0);
+    private final Pose drivetoAlliancePreloadsControl2 = pose(24.5, 50, 0);
+    private final Pose intakeAlliancePreloads = pose(7, 90.4, 90);
+    // Alliance preload and alliance flower shots: from 24, 24 (about 48 in from the right goal at 58, 58).
+    // The path ends with tangent.reverse(), so the robot arrives at about 112 deg: turret about -67 deg.
+    private final Pose shootAlliancePreloads = pose(24, 24, 112.1);
     private final Pose shootAlliancePreloadsControl1 = pose(7.0779, 65.7501, 0);
     private final Pose shootAlliancePreloadsSegment1Heading = pose(40, 25, 90);
     private final Pose shootAlliancePreloadsSegment2Start = pose(40, 25, 90);
     private final Pose shootAlliancePreloadsSegment2End = pose(40, 25, 100);
-    private final Pose intakeAllianceFlower = pose(19.8, 46.67, 180);
-    private final Pose intakeAllianceFlowerControl1 = pose(26.5785, 47.808, 0);
-    private final Pose intakeAllianceFlowerSegment1Start = pose(14.4593, 46.67, 130);
+    private final Pose intakeAllianceFlower = pose(16, 41.5, 180);
+    private final Pose intakeAllianceFlowerControl1 = pose(23.2678, 40.5736, 0);
+    private final Pose intakeAllianceFlowerSegment1Start = pose(14.4593, 46.67, 112.1); // heading the preload shot ends at
     private final Pose intakeAllianceFlowerSegment1End = pose(14.4593, 46.67, 180);
     private final Pose intakeAllianceFlowerSegment2Heading = pose(14.4593, 46.67, 180);
-    private final Pose shootAllianceFlower = pose(39.9541, 25, 130);
-    private final Pose shootAllianceFlowerControl1 = pose(27.5011, 49.0757, 0);
-    private final Pose shootAllianceFlowerSegment1Heading = pose(39.9541, 25, 180);
-    private final Pose shootAllianceFlowerSegment2Start = pose(39.9541, 25, 180);
-    private final Pose shootAllianceFlowerSegment2End = pose(39.9541, 25, 130);
-    private final Pose parkStart = pose(39.9541, 25, 130);
+    // Heading 115 at 24, 24: turret about -70 deg (130 would be -85, close to the -100 deg limit)
+    private final Pose shootAllianceFlower = pose(24, 24, 115);
+    private final Pose shootAllianceFlowerControl1 = pose(20.65, 32.75, 0); // between the flower and 24, 24
+    private final Pose shootAllianceFlowerSegment1Heading = pose(24, 24, 180);
+    private final Pose shootAllianceFlowerSegment2Start = pose(24, 24, 180);
+    private final Pose shootAllianceFlowerSegment2End = pose(24, 24, 115);
+    private final Pose parkStart = pose(24, 24, 115);
     private final Pose park = pose(10, 90, 90);
     private final Pose parkControl1 = pose(9.8948, 57.5281, 0);
 
@@ -133,6 +139,7 @@ public class A_RedSoloThreeTip extends LinearOpMode {
                                 instant(() -> Robot.transportState = Robot.TransportState.HOME)
                         )
                 ),
+                instant(() -> Robot.flowerWedgeIsActive = true),
                 waitMs(waitBeforeShoot),
                 instant(() -> Robot.transportState = Robot.TransportState.POWER_SHOOTER),
                 waitUntil(() -> Robot.transportState == Robot.TransportState.SHOOT),
@@ -141,9 +148,8 @@ public class A_RedSoloThreeTip extends LinearOpMode {
 
                 /// INTAKE LEFT FLOWER
                 instant(() -> Robot.transportState = Robot.TransportState.INTAKE),
-                instant(() -> Robot.flowerWedgeIsActive = true),
-                waitMs(100), // Wait for wedge to go down
-                race(follow(follower, intakeLeftFlower()), waitMs(3300)),
+
+                race(follow(follower, intakeLeftFlower()), waitMs(2500)),
                 waitMs(flowerIntakeWait),
 
 
@@ -183,6 +189,7 @@ public class A_RedSoloThreeTip extends LinearOpMode {
                                 instant(() -> Robot.transportState = Robot.TransportState.HOME)
                         )
                 ),
+                instant(() -> Robot.flowerWedgeIsActive = true),
                 waitMs(waitBeforeShoot),
                 instant(() -> Robot.transportState = Robot.TransportState.POWER_SHOOTER),
                 waitUntil(() -> Robot.transportState == Robot.TransportState.SHOOT),
@@ -190,9 +197,7 @@ public class A_RedSoloThreeTip extends LinearOpMode {
 
                 /// INTAKE ALLIANCE FLOWER
                 instant(() -> Robot.transportState = Robot.TransportState.INTAKE),
-                instant(() -> Robot.flowerWedgeIsActive = true),
-                waitMs(100), // Wait for wedge to go down
-                race(follow(follower, intakeAllianceFlower()), waitMs(4300)),
+                race(follow(follower, intakeAllianceFlower()), waitMs(2500)),
                 waitMs(flowerIntakeWait),
 
 
@@ -222,8 +227,9 @@ public class A_RedSoloThreeTip extends LinearOpMode {
         // Put every TeamCode static back to its value from app start (same as the "Reset Static Values" opmode), so
         // nothing left over from an earlier opmode or Panels carries into this auto (goal points, wedge, transport state, ...).
         // Must run first: it also resets inAuto / isRed, which are set right after.
+        // Keeps the Robot Settings values (@RobotSetting: turret center, hood / velocity offsets, setVelocity).
         if (StaticDefaults.hasSnapshot()) {
-            List<String> changed = StaticDefaults.resetAll();
+            List<String> changed = StaticDefaults.resetAll(true);
             telemetry.addLine("Static values reset: " + (changed.isEmpty() ? "nothing had changed" : changed.size() + " changed back"));
             for (int i = 0; i < Math.min(changed.size(), 10); i++) telemetry.addLine("  " + changed.get(i));
             if (changed.size() > 10) telemetry.addLine("  ... and " + (changed.size() - 10) + " more");

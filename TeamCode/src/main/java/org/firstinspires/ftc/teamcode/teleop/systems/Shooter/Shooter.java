@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop.systems.Shooter;
 
+import org.firstinspires.ftc.teamcode.teleop.systems.utils.RobotSetting;
+
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.GlobalVars.inAuto;
 
 import static org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose.botX;
@@ -76,14 +78,16 @@ public class Shooter {
     }
 
     // -------------- Driver adjustments --------------
-    // Changed with gamepad2 in the competition teleops. Reset to 0 whenever a Shooter is created,
-    // so one opmode's adjustments never leak into the next (e.g. teleop into the next auto).
+    // Changed with gamepad2 in the competition teleops. Reset whenever a Shooter is created (turret to 0, rpm and hood
+    // to their defaults below), so one opmode's adjustments never leak into the next (e.g. teleop into the next auto).
     @IgnoreConfigurable public static double turretAngleOffset = 0; // degrees, + = counterclockwise (left)
     @IgnoreConfigurable public static double velocityOffsetRpm = 0; // rpm, added to the shooting speed
-    public static double hoodOffset = 0;        // hood servo position, added to the LUT hood
+    public static double hoodOffset = 0.00;        // hood servo position, added to the LUT hood
     // hoodOffset starts at this whenever a Shooter is created (and gamepad2 a in the teleop goes back to it).
     // Set it in Panels or with the Robot Settings opmode.
-    public static double defaultHoodOffset = 0.07;
+    @RobotSetting public static double defaultHoodOffset = 0.00;
+    // Same for velocityOffsetRpm (motor rpm, added to the LUT flywheel speed)
+    @RobotSetting public static double defaultVelocityOffsetRpm = 0;
 
     // Constant hood addition (servo position), added to every hood command on top of the LUT hood, hoodTrim and
     // hoodOffset, for both configs. Not baked into new LutTuner points, so tuned points stay right while it's on.
@@ -103,6 +107,7 @@ public class Shooter {
 
     //Shooter PID (gains are zeroed while driving or when the target is 0)
     private PIDFController shooterController;
+    private boolean flywheelOutputEnabled = true; // per Shooter, so every opmode starts with it on
 
     public double shooterpid;
 
@@ -121,7 +126,7 @@ public class Shooter {
     public SafeLut shootingKpLut = new SafeLut();
     public SafeLut timeOfFlightLut = new SafeLut();
     private double[] builtDistances, builtVelocities, builtHoods, builtShootingKps;
-    private double[] builtTofDistances, builtTimesOfFlight; // timeOfFlightLut always comes from CRShooter
+    private double[] builtTofDistances, builtTimesOfFlight; // timeOfFlightLut comes from the active config too
 
     // Shoot on the move: aim point / turret position / heading corrected for the robot's motion (see ShootOnTheMove)
     private final ShootOnTheMove shootOnTheMove = new ShootOnTheMove();
@@ -150,8 +155,10 @@ public class Shooter {
         hoodPollenPosition = 0;
 
         turretAngleOffset = 0;
-        velocityOffsetRpm = 0;
+        velocityOffsetRpm = defaultVelocityOffsetRpm;
         hoodOffset = defaultHoodOffset;
+        // The LUT test turns this on every loop; off here so it never carries into the next opmode (e.g. an auto)
+        useTargetOverride = false;
         GoalTargets.leftSide = false;
     }
 
@@ -183,7 +190,9 @@ public class Shooter {
         }
 
         boolean idle = shooterVelocityTarget == 0 || isDriving;
-        double p = idle ? 0 : config().shooterP;
+        // While SHOOT (gate open, balls going through): P from the shooting kP table, same as the competition teleop
+        boolean shooting = Robot.transportState == Robot.TransportState.SHOOT && config().useShootingKpLut;
+        double p = idle ? 0 : (shooting ? lutShootingKp : config().shooterP);
         double f = idle ? 0 : config().kV * voltageMultiplier;
         runController(shooterVelocityTarget, p, f, voltageMultiplier);
     }
@@ -199,7 +208,7 @@ public class Shooter {
 
         ShooterConfig c = config();
         shootOnTheMove.update(botX, botY, botHeading, c.turretPollenXOffset, c.turretPollenYOffset,
-                goalX(), goalY(), timeOfFlightLut);
+                goalX(), goalY(), timeOfFlightLut, c.timeOfFlightTrim);
         shooterX = shootOnTheMove.shooterX;
         shooterY = shootOnTheMove.shooterY;
 
@@ -270,7 +279,19 @@ public class Shooter {
         shooterVelocity = flywheel.getVelocity();
         shooterController.setPIDF(p, config().shooterI, config().shooterD, f);
         shooterpid = shooterController.calculate(shooterVelocity, shooterVelocityTarget) + (Math.signum(shooterVelocityTarget) * config().kS * voltageMultiplier);
-        flywheel.update(Range.clip(shooterpid, -1.0, 1.0));
+        flywheel.update(flywheelOutputEnabled ? Range.clip(shooterpid, -1.0, 1.0) : 0);
+    }
+
+    /**
+     * Turns the flywheel motor power off or on. The target and the controller keep running, so the target and
+     * telemetry stay right; only the power sent to the motors is 0 while it's off (the flywheel coasts down).
+     */
+    public void setFlywheelOutputEnabled(boolean enabled) {
+        flywheelOutputEnabled = enabled;
+    }
+
+    public boolean isFlywheelOutputEnabled() {
+        return flywheelOutputEnabled;
     }
 
 
@@ -361,8 +382,8 @@ public class Shooter {
     // -------------------------------- SHOT TABLE ---------------------------------
 
     /**
-     * Rebuilds velocityLut / hoodAngleLut / shootingKpLut from the active config's lut arrays, and timeOfFlightLut
-     * from CRShooter's, if any of them changed since the last build.
+     * Rebuilds velocityLut / hoodAngleLut / shootingKpLut / timeOfFlightLut from the active config's lut arrays,
+     * if any of them changed since the last build.
      */
     public void rebuildLutsIfChanged() {
         rebuildTimeOfFlightLutIfChanged();
@@ -406,26 +427,26 @@ public class Shooter {
     }
 
     /**
-     * Rebuilds timeOfFlightLut (shoot on the move) if CRShooter's table changed. Always CRShooter's table, whichever
-     * config is active: it is the only one measured.
+     * Rebuilds timeOfFlightLut (shoot on the move) from the active config's table, if it changed (switching configs
+     * changes the arrays, so it rebuilds then too).
      */
     private void rebuildTimeOfFlightLutIfChanged() {
-        ShooterConfig cr = CRShooter.values;
-        if (Arrays.equals(cr.lutDistances, builtTofDistances)
-                && Arrays.equals(cr.lutTimesOfFlight, builtTimesOfFlight)) {
+        ShooterConfig c = config();
+        if (Arrays.equals(c.lutDistances, builtTofDistances)
+                && Arrays.equals(c.lutTimesOfFlight, builtTimesOfFlight)) {
             return;
         }
 
         SafeLut times = new SafeLut();
-        int points = Math.min(cr.lutDistances.length, cr.lutTimesOfFlight.length);
+        int points = Math.min(c.lutDistances.length, c.lutTimesOfFlight.length);
         for (int i = 0; i < points; i++) {
-            if (cr.lutDistances[i] <= 0) continue; // empty slot
-            times.add(cr.lutDistances[i], cr.lutTimesOfFlight[i]);
+            if (c.lutDistances[i] <= 0) continue; // empty slot
+            times.add(c.lutDistances[i], c.lutTimesOfFlight[i]);
         }
         times.createLUT();
         timeOfFlightLut = times;
-        builtTofDistances = cr.lutDistances.clone();
-        builtTimesOfFlight = cr.lutTimesOfFlight.clone();
+        builtTofDistances = c.lutDistances.clone();
+        builtTimesOfFlight = c.lutTimesOfFlight.clone();
     }
 
     // -------------------------------- SAFE LUT ---------------------------------
