@@ -46,43 +46,39 @@ public class UnderShooter {
         // -------------- Shot table --------------
         // The comments are just labels: if you change a distance, update the comments to match.
         values.lutDistances = new double[]{
-                0, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70
+                30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 82.5, 90
         };
-        // 1.8x CRShooter's speeds (all scaled by 58/72)
         values.lutVelocities = new double[]{
-                1531, //  0 in (empty slot, ignored) - 0
-                1531, // 20 in - 1
-                1547, // 25 in - 2
-                1567, // 30 in - 3
-                1579, // 35 in - 4
-                1599, // 40 in - 5
-                1619, // 45 in - 6
-                1647, // 50 in - 7
-                1672, // 55 in - 8
-                1692, // 60 in - 9
-                1720, // 65 in - 10
-                1748, // 70 in - 11
+                1355, // 30 in - 3
+                1267, // 35 in - 4
+                1370, // 40 in - 5
+                1380, // 45 in - 6
+                1415, // 50 in - 7
+                1440, // 55 in - 8
+                1465, // 60 in - 9
+                1480, // 65 in - 10
+                1500, // 70 in - 11
+                1520,
+                1550,
+                1680
         };
         values.lutHoods = new double[]{
-                .7, //  0 in (empty slot, ignored) - 0
-                .6, // 20 in - 1
-                0.5, // 25 in - 2
-                0.32, // 30 in - 3
-                0.15, // 35 in - 4
-                0.075, // 40 in - 5
-                0.0, // 45 in - 6
-                0.0, // 50 in - 7
-                0.0, // 55 in - 8
-                0.0, // 60 in - 9
-                0.0, // 65 in - 10
-                0.0, // 70 in - 11
+                .4,
+                .4,
+                .43,
+                .43,
+                .5,
+                .55,
+                .6,
+                .6,
+                .67,
+                .72,
+                .8,
+                .85
         };
 
         values.useShootingKpLut = true;
         values.lutShootingKps = new double[]{
-                0.004, //  0 in (empty slot, ignored) - 0
-                0.004, // 20 in - 1
-                0.005, // 25 in - 2
                 0.006, // 30 in - 3
                 0.007, // 35 in - 4
                 0.0075, // 40 in - 5
@@ -92,6 +88,9 @@ public class UnderShooter {
                 0.01, // 60 in - 9
                 0.012, // 65 in - 10
                 0.012, // 70 in - 11
+                0.0125,
+                0.013,
+                0.0137
         };
 
         // Ball time of flight (seconds), for shoot on the move.
