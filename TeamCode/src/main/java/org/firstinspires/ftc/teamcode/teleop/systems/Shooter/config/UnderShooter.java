@@ -40,7 +40,7 @@ public class UnderShooter {
 
         // -------------- Flywheel speed --------------
         values.velocityRounding = 10;
-        values.idleVelocity = 1800;
+        values.idleVelocity = 1450;
         values.flywheelTicksPerRev = 28;
 
         // -------------- Shot table --------------
@@ -48,20 +48,20 @@ public class UnderShooter {
         values.lutDistances = new double[]{
                 0, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70
         };
-        // 1.8x CRShooter's speeds
+        // 1.8x CRShooter's speeds (all scaled by 58/72)
         values.lutVelocities = new double[]{
-                1900, //  0 in (empty slot, ignored) - 0
-                1900, // 20 in - 1
-                1920, // 25 in - 2
-                1945, // 30 in - 3
-                1960, // 35 in - 4
-                1985, // 40 in - 5
-                2010, // 45 in - 6
-                2045, // 50 in - 7
-                2075, // 55 in - 8
-                2100, // 60 in - 9
-                2135, // 65 in - 10
-                2170, // 70 in - 11
+                1531, //  0 in (empty slot, ignored) - 0
+                1531, // 20 in - 1
+                1547, // 25 in - 2
+                1567, // 30 in - 3
+                1579, // 35 in - 4
+                1599, // 40 in - 5
+                1619, // 45 in - 6
+                1647, // 50 in - 7
+                1672, // 55 in - 8
+                1692, // 60 in - 9
+                1720, // 65 in - 10
+                1748, // 70 in - 11
         };
         values.lutHoods = new double[]{
                 .7, //  0 in (empty slot, ignored) - 0
