@@ -54,7 +54,7 @@ From the repo root, with `JAVA_HOME` pointing at a JDK 21 (Android Studio's bund
   `drive(gamepad)` = field-centric teleop drive + follower update + `FollowerPose`; relocalize helpers
   (`setPose`, `setPosition`, `setHeading`, `resetHeading`, `relocalize`). Autos get it via `Robot.getFollower()`.
   Pedro `DrivePowers` are (forward, strafe + = left, turn + = counterclockwise), so stick x axes are negated.
-- `teleop/systems/Intake.java`: intake/transfer, gate, flower wedge (per-servo `left/rightWedgeUp/Down`).
+- `teleop/systems/Intake.java`: intake/transfer, gate, flower wedge (one servo, `leftWedgeUp/Down`).
   `update(...)` runs the Robot transport FSM (autos); `runIntake` / `runFeed` / `runOuttake` / `stopRollers` /
   `setGateOpen` / `setFlowerWedgeDown` are direct control for the competition teleop (with the transfer stall check).
 - `teleop/CompetitionTeleop.java` (+ `RedTeleop`, `BlueTeleop`): competition teleop built on Drive / Intake /
@@ -81,7 +81,7 @@ From the repo root, with `JAVA_HOME` pointing at a JDK 21 (Android Studio's bund
 
 ## Hardware config names
 - Motors: `frontLeft`, `frontRight`, `backLeft`, `backRight`, `intakeMotor`, `transferMotor`, `shooter1`, `shooter2`
-  (flywheel velocity is read from `shooter1`'s encoder).
-- Servos: `turretPollenLeft`, `turretPollenRight`, `hoodPollen`, `transferPollenBlocker` (gate), `flowerWedgeLeft`, `flowerWedgeRight`.
+  (flywheel velocity is read from the encoder plugged into `intakeMotor`'s port: `Flywheel.encoderMotorName`; the intake then runs on power only, `Intake.intakeHasEncoder = false`).
+- Servos: `turretPollenLeft`, `turretPollenRight`, `hoodPollen`, `hoodPollen2` (optional, mirrored: runs reversed), `transferPollenBlocker` (gate), `flowerWedgeLeft` (the only wedge servo).
 - I2C: `pinpoint`. USB: `limelight` (Limelight 3A, optional: the override stays off without it).
   Analog: `turretEncoder` (optional, turret encoder 4:1). Unused/legacy names still in code: `turretNectarLeft/Right`, `transferNectar`, `led`.

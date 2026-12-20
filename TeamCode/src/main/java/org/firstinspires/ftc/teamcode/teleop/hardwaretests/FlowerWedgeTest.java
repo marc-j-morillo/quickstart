@@ -14,14 +14,14 @@ import org.firstinspires.ftc.teamcode.teleop.systems.Intake;
  * Flower wedge + intake test.
  *
  * Controls (gamepad1):
- *   b ........................... toggle the flower wedge up / down (both servos together)
+ *   b ........................... toggle the flower wedge up / down
  *   a ........................... toggle the blocker
  *   right trigger ............... intake, proportional to how far it's pressed
  *   left trigger ................ outtake, proportional to how far it's pressed
  *   right bumper ................ intake + transfer at 0.9 (stays on)
  *   left bumper ................. stop intake + transfer
  *
- * Each servo has its own up/down positions: Intake.leftWedgeUp / leftWedgeDown / rightWedgeUp / rightWedgeDown.
+ * Up/down positions: Intake.leftWedgeUp / leftWedgeDown (one servo, flowerWedgeLeft).
  * Edit them live in Panels (under Intake) while this runs; every opmode uses the same values, so there's
  * nothing to copy over. Put the final numbers in Intake.java so they survive a restart.
  */
@@ -30,7 +30,7 @@ import org.firstinspires.ftc.teamcode.teleop.systems.Intake;
 public class FlowerWedgeTest extends OpMode {
     //  ------------- FLOWER WEDGE -------------
 
-    public Servo flowerWedgeLeft, flowerWedgeRight;
+    public Servo flowerWedgeLeft;
 
     public boolean flowerWedgeIsDown = false; // positions are in Intake
 
@@ -79,8 +79,6 @@ public class FlowerWedgeTest extends OpMode {
 
         flowerWedgeLeft = hardwareMap.get(Servo.class, "flowerWedgeLeft");
         //flowerWedgeLeft.setDirection(Servo.Direction.REVERSE);
-        flowerWedgeRight = hardwareMap.get(Servo.class, "flowerWedgeRight");
-        flowerWedgeRight.setDirection(Servo.Direction.REVERSE);
     }
 
     @Override
@@ -123,7 +121,7 @@ public class FlowerWedgeTest extends OpMode {
         // ----- Flower wedge -----
         if (gamepad1.bWasPressed()) flowerWedgeIsDown = !flowerWedgeIsDown;
         // Re-sent every loop, so Panels edits to Intake's up/down values apply right away
-        Intake.setFlowerWedge(flowerWedgeLeft, flowerWedgeRight, flowerWedgeIsDown);
+        Intake.setFlowerWedge(flowerWedgeLeft, flowerWedgeIsDown);
 
         // ----- Telemetry -----
         telemetry.addLine("CONTROLS:");
@@ -137,8 +135,8 @@ public class FlowerWedgeTest extends OpMode {
 
         telemetry.addLine("VALUES:");
         telemetry.addData("Flower wedge", flowerWedgeIsDown ? "DOWN" : "UP");
-        telemetry.addData("Left / right position", "%.3f / %.3f",
-                flowerWedgeLeft.getPosition(), flowerWedgeRight.getPosition());
+        telemetry.addData("Wedge position", "%.3f",
+                flowerWedgeLeft.getPosition());
         telemetry.addData("Blocker position: ", blockerPosition);
         telemetry.addData("Blocker is open (t/f): ", blockerPosition == blockerOpen);
         telemetry.addData("Intake power: ", intakePower);

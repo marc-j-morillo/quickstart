@@ -19,7 +19,7 @@ import com.qualcomm.robotcore.util.Range;
 @Configurable
 public class TurretPollen {
     // -------------- Calibration (tick -> angle) --------------
-    @RobotSetting public static double centerPosition = 0.507;      // servo position with the turret facing robot-forward (0 deg)
+    @RobotSetting public static double centerPosition = 0.617;      // servo position with the turret facing robot-forward (0 deg)
     // Turret degrees per 1.0 of servo position, negative = higher position turns the turret clockwise (right).
     // Measured at the PWM range below. If you change the PWM range, scale this by (new span / old span),
     // or re-measure with TurretServoTuner.

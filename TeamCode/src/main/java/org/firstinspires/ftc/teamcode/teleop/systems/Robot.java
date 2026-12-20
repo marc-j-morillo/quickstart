@@ -128,6 +128,15 @@ public class Robot {
         intake.update(flowerWedgeIsActive);
     }
 
+    // AUTO INIT LOOP: servos only (turret aimed at the goal, hood from the LUT, gate closed, wedge), no motors.
+    // Call every loop between init and start, so the first shot doesn't wait for the turret / hood to move.
+    public void initUpdate(Pose currentPose) {
+        BulkReads.clear(allHubs); // before any hardware read this loop
+        FollowerPose.update(currentPose, drive.follower.velocity());
+        shooter.updateAim(); // turret + hood only: the flywheel isn't touched
+        intake.updateServos(flowerWedgeIsActive);
+    }
+
     /** Current inputs for the controller (all are hold-to-run, nothing held = HOME):
      *      right trigger - "power up" shooter and shoot (POWER_SHOOTER, then SHOOT once in range)
      *          when powering/shooting, cannot drive

@@ -36,6 +36,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.teleop.systems.Robot;
+import org.firstinspires.ftc.teamcode.teleop.systems.Shooter.Shooter;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.FollowerPose;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.GoalTargets;
 import org.firstinspires.ftc.teamcode.teleop.systems.utils.LoopTimer;
@@ -57,34 +58,37 @@ public class A_RedSoloThreeTip extends LinearOpMode {
         return true;
     }
 
+    // Goal points this auto aims at (x, y in red field inches, heading unused). Not mirrored here: blue mirrors x through
+    // GoalTargets. The usual goals are right 58, 58 / left 60, 83.
+    // Only this auto: the next auto's static reset and CompetitionTeleop's resetGoalTargets() put them back.
+    private final Pose rightGoal = poseFactory.of(59, 59,0);
+    private final Pose leftGoal = poseFactory.of(58, 89, 0);
+
     private Pose pose(double x, double y, double headingDeg) {
         if (isRedAlliance()) return poseFactory.of(x, y, headingDeg);
         return poseFactory.of(GoalTargets.fieldWidth - x, y, 180 - headingDeg);
     }
 
     private final Pose start = pose(52.6, 6.4, 180);
-    private final Pose intakeGarden = pose(7.2, 6.8, 180);
-    // Garden and left flower shots: right in front of the left flower (14 in short of intakeLeftFlower, same x), so the
-    // robot drives straight in and straight back out. Heading 20: the left goal is at about -61 deg from here, so the
-    // turret sits at about -81 deg, inside its -100 deg right limit (heading 90 would need -151, out of reach).
-    private final Pose shootGarden = pose(47, 112, 20);
+    private final Pose intakeGarden = pose(7.2, 6.4, 180);
+    // Garden and left flower shots: both from 50, 114.5, just in front of the left flower (47, 119), heading 90 the whole
+    // time from the garden shot to the left flower shot. This auto's left goal (58, 83) is about 32.5 in away, at about
+    // -76 deg, so the turret sits at about -166 deg: within about 7 deg of its -172 deg end of travel.
+    private final Pose shootGarden = pose(50, 114.5, 90);
     private final Pose shootGardenControl1 = pose(29.9408, 17.077, 0);
     private final Pose shootGardenControl2 = pose(26.1522, 93.0816, 0);
-    private final Pose shootGardenSegment1Heading = pose(47, 112, 180);
-    private final Pose shootGardenSegment2Start = pose(47, 112, 180);
-    private final Pose shootGardenSegment2End = pose(47, 112, 75);
-    private final Pose shootGardenSegment4Start = pose(47, 112, 60.9); // path tangent where segment 4 starts (t = 0.8976)
-    private final Pose shootGardenSegment4End = pose(47, 112, 70);
-    private final Pose intakeLeftFlower = pose(47, 127.5, 90);
-    private final Pose intakeLeftFlowerControl1 = pose(47, 119, 0);
-    private final Pose intakeLeftFlowerSegment1Start = pose(47, 126, 70);
-    private final Pose intakeLeftFlowerSegment1End = pose(47, 126, 90);
-    private final Pose intakeLeftFlowerSegment2Heading = pose(47, 126, 90);
-    private final Pose shootLeftFlowerStart = pose(47, 126, 90);
-    private final Pose shootLeftFlower = pose(47, 112, 70);
-    private final Pose shootLeftFlowerControl1 = pose(47, 119, 0);
-    private final Pose drivetoAlliancePreloadsStart = pose(47, 112, 20);
-    private final Pose drivetoAlliancePreloads = pose(6, 56.6226, 90);
+    private final Pose shootGardenSegment1Heading = pose(50, 119, 180);
+    private final Pose shootGardenSegment2Start = pose(50, 119, 180);
+    private final Pose shootGardenSegment2End = pose(50, 119, 75);
+    private final Pose shootGardenSegment4Start = pose(50, 119, 59.1); // path tangent where segment 4 starts (t = 0.8976)
+    private final Pose shootGardenSegment4End = pose(50, 119, 90);
+    private final Pose intakeLeftFlower = pose(50, 126, 90);
+    private final Pose intakeLeftFlowerControl1 = pose(48.5, 116.75, 0); // halfway: a control point ON an end point crashes Pedro (zero vector)
+    private final Pose shootLeftFlowerStart = intakeLeftFlower; // starts where the flower intake ended
+    private final Pose shootLeftFlower = pose(50, 119, 90); // = shootGarden
+    private final Pose shootLeftFlowerControl1 = pose(48.5, 116.75, 0); // halfway, same reason
+    private final Pose drivetoAlliancePreloadsStart = pose(50, 114.5, 90); // = shootLeftFlower (was heading 20, so the robot snapped from 70 to 20)
+    private final Pose drivetoAlliancePreloads = pose(6, 62.6226, 90); // was 56.6226
     private final Pose drivetoAlliancePreloadsControl1 = pose(18.1975, 91.2501, 0);
     private final Pose drivetoAlliancePreloadsControl2 = pose(24.5, 50, 0);
     private final Pose intakeAlliancePreloads = pose(7, 90.4, 90);
@@ -95,7 +99,7 @@ public class A_RedSoloThreeTip extends LinearOpMode {
     private final Pose shootAlliancePreloadsSegment1Heading = pose(40, 25, 90);
     private final Pose shootAlliancePreloadsSegment2Start = pose(40, 25, 90);
     private final Pose shootAlliancePreloadsSegment2End = pose(40, 25, 100);
-    private final Pose intakeAllianceFlower = pose(16, 41.5, 180);
+    private final Pose intakeAllianceFlower = pose(15, 48, 180);
     private final Pose intakeAllianceFlowerControl1 = pose(23.2678, 40.5736, 0);
     private final Pose intakeAllianceFlowerSegment1Start = pose(14.4593, 46.67, 112.1); // heading the preload shot ends at
     private final Pose intakeAllianceFlowerSegment1End = pose(14.4593, 46.67, 180);
@@ -241,6 +245,11 @@ public class A_RedSoloThreeTip extends LinearOpMode {
         inAuto = true;
         isRed = isRedAlliance();
         robot = new Robot(hardwareMap);
+        // Goal points for this auto (set after Robot / Shooter are built, so nothing resets them afterward)
+        GoalTargets.redRightX = rightGoal.x();
+        GoalTargets.redRightY = rightGoal.y();
+        GoalTargets.redLeftX = leftGoal.x();
+        GoalTargets.redLeftY = leftGoal.y();
         Scheduler.reset();
         follower = robot.getFollower();
         follower.setPose(start);
@@ -248,7 +257,21 @@ public class A_RedSoloThreeTip extends LinearOpMode {
         startPose = follower.pose();
         FollowerPose.update(follower.pose());
 
-        waitForStart();
+        // INIT: servos only (turret aimed at the first goal, hood set for the start distance, gate closed, wedge up),
+        // so the preload shot doesn't wait for them after start. No motors move before start.
+        while (opModeInInit()) {
+            follower.update();
+            robot.initUpdate(follower.pose());
+            telemetry.addLine("Init: turret and hood are aiming at the goal");
+            telemetry.addData("Turret target (deg)", Shooter.turretTargetAnglePollen);
+            telemetry.addData("Hood position", Shooter.hoodPollenPosition);
+            telemetry.addData("Goal distance (in)", Shooter.distanceFromLimelightToTagInches);
+            telemetry.addData("x", follower.pose().x());
+            telemetry.addData("y", follower.pose().y());
+            telemetry.addData("heading", follower.pose().heading());
+            telemetry.update();
+        }
+        waitForStart(); // returns right away once started (kept for a stop during init)
         schedule(autoRoutine());
 
         LoopTimer loopTimer = new LoopTimer();
@@ -272,6 +295,10 @@ public class A_RedSoloThreeTip extends LinearOpMode {
             telemetry.update();
         }
         startPose = follower.pose();
+        GoalTargets.redRightX = GoalTargets.redRightXDefault;
+        GoalTargets.redRightY = GoalTargets.redRightYDefault;
+        GoalTargets.redLeftX = GoalTargets.redLeftXDefault;
+        GoalTargets.redLeftY = GoalTargets.redLeftYDefault;
         Robot.transportState = Robot.TransportState.HOME;
     }
 
@@ -285,12 +312,12 @@ public class A_RedSoloThreeTip extends LinearOpMode {
     }
 
     public Path intakeLeftFlower() {
-        return Paths.curve(shootGarden, intakeLeftFlowerControl1, intakeLeftFlower).heading(Interpolator.piecewise().until(0.7409, Interpolator.linear(intakeLeftFlowerSegment1Start, intakeLeftFlowerSegment1End)).until(1, Interpolator.constant(intakeLeftFlowerSegment2Heading)))
+        return Paths.curve(shootGarden, intakeLeftFlowerControl1, intakeLeftFlower).constant(intakeLeftFlower) // heading 90 the whole way
                 .with(Constants.foresightConfig.maxPathSpeed.at(flowerIntakeSpeed));
     }
 
     public Path shootLeftFlower() {
-        return Paths.curve(shootLeftFlowerStart, shootLeftFlowerControl1, shootLeftFlower).linear(shootLeftFlowerStart, shootLeftFlower);
+        return Paths.curve(shootLeftFlowerStart, shootLeftFlowerControl1, shootLeftFlower).constant(shootLeftFlower); // heading 90 the whole way
     }
 
     public Path drivetoAlliancePreloads() {

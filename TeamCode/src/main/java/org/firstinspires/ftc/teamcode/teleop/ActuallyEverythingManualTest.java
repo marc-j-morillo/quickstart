@@ -76,7 +76,7 @@ public class ActuallyEverythingManualTest extends OpMode {
 
     //  ------------- FLOWER WEDGE -------------
     // Positions come from Intake (left/right WedgeUp / WedgeDown, editable in Panels). Starts up.
-    private Servo flowerWedgeLeft, flowerWedgeRight;
+    private Servo flowerWedgeLeft;
     private boolean flowerWedgeIsDown = false;
     private boolean rumbling = false;
 
@@ -199,8 +199,6 @@ public class ActuallyEverythingManualTest extends OpMode {
         // ----- Flower wedge -----
         if (Intake.flowerWedgeEnabled) {
             flowerWedgeLeft = hardwareMap.get(Servo.class, "flowerWedgeLeft");
-            flowerWedgeRight = hardwareMap.get(Servo.class, "flowerWedgeRight");
-            flowerWedgeRight.setDirection(Servo.Direction.REVERSE);
         }
 
         // ----- Intake -----
@@ -350,7 +348,7 @@ public class ActuallyEverythingManualTest extends OpMode {
         // ================= FLOWER WEDGE =================
         if (gamepad2.yWasPressed()) flowerWedgeIsDown = !flowerWedgeIsDown;
         if (Intake.flowerWedgeEnabled) {
-            Intake.setFlowerWedge(flowerWedgeLeft, flowerWedgeRight, flowerWedgeIsDown);
+            Intake.setFlowerWedge(flowerWedgeLeft, flowerWedgeIsDown);
         }
 
 

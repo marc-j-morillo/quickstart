@@ -33,7 +33,7 @@ public class Intake {
     public DcMotorEx intake, transferMotor;
     public Servo transferPollenBlocker;
     //public Servo transferNectarBlocker;
-    public Servo flowerWedgeLeft, flowerWedgeRight;
+    public Servo flowerWedgeLeft; // the only wedge servo (flowerWedgeRight was removed)
 
     // -------------- Limelight Stuff -------------- (commented out, we don't use a limelight)
 
@@ -69,21 +69,18 @@ public class Intake {
     public static double blockerOpen = 0.6;
     public static double blockerClosed = 0.85;
 
-    //FLOWER WEDGE POSITIONS (each servo has its own; find them with FlowerWedgeTest, which edits these)
+    //FLOWER WEDGE POSITIONS (one servo, flowerWedgeLeft; find them with FlowerWedgeTest, which edits these)
     public static double leftWedgeDown = 0;
     public static double leftWedgeUp = 1;
-    public static double rightWedgeDown = 0.6;  // TEMPORARY VALUE
-    public static double rightWedgeUp = 0;   // TEMPORARY VALUE
     public static double flowerWedgeDebounceSeconds = 0.5;
 
-    /** Puts both wedge servos at their own up or down position. Used here and by the teleops/tests. */
-    public static void setFlowerWedge(Servo left, Servo right, boolean down) {
+    /** Puts the wedge servo at its up or down position. Used here and by the teleops/tests. */
+    public static void setFlowerWedge(Servo left, boolean down) {
         left.setPosition(down ? leftWedgeDown : leftWedgeUp);
-        right.setPosition(down ? rightWedgeDown : rightWedgeUp);
     }
     public boolean flowerWedgeIsDown;
 
-    // Flower wedge on/off. Needs the flowerWedgeLeft / flowerWedgeRight servos in the robot config.
+    // Flower wedge on/off. Needs the flowerWedgeLeft servo in the robot config.
     public static final boolean flowerWedgeEnabled = true;
     public ElapsedTime flowerWedgeWait;
 
@@ -107,6 +104,9 @@ public class Intake {
     // so asking for more than that just runs at full power. Autos (update(boolean)) use the two feed velocities in
     // SHOOT and setPower everywhere else.
     @RobotSetting public static boolean useVelocity = true;
+    // false: the intake motor's encoder port has the FLYWHEEL's encoder (Flywheel.encoderMotorName), so the intake
+    // always runs on setPower (the powers above) and only the transfer uses velocity.
+    public static final boolean intakeHasEncoder = false;
     public static double directIntakeVelocity = 2800;          // intake while intaking
     public static double directFeedIntakeVelocity = 3000;      // intake while shooting
     public static double directIntakeTransferVelocity = 2000;  // transfer while intaking (stops when it stalls)
@@ -168,8 +168,6 @@ public class Intake {
         if (flowerWedgeEnabled) {
             flowerWedgeLeft = hardwareMap.get(Servo.class, "flowerWedgeLeft");
             //flowerWedgeLeft.setDirection(Servo.Direction.REVERSE);
-            flowerWedgeRight = hardwareMap.get(Servo.class, "flowerWedgeRight");
-            flowerWedgeRight.setDirection(Servo.Direction.REVERSE);
         }
 
         //led = hardwareMap.get(ServoImplEx.class, "led");
@@ -178,21 +176,27 @@ public class Intake {
             intakePower = dormant;
             transferPollenBlocker.setPosition(blockerClosed);
             //transferNectar.setPosition(blockerClosed);
-            if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, flowerWedgeRight, false);
+            if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, false);
             //led.setPosition(0);
         } else {
             intakePower = dormant;
             transferPollenBlocker.setPosition(blockerClosed);
             //transferNectar.setPosition(blockerClosed);
-            if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, flowerWedgeRight, false);
+            if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, false);
             //led.setPosition(.6);
         }
     }
 
 
+    /** Auto init: only the servos (wedge, gate closed). The rollers aren't touched, so it's legal before start. */
+    public void updateServos(boolean flowerWedgeIsActive) {
+        if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, flowerWedgeIsActive);
+        transferPollenBlocker.setPosition(blockerClosed);
+    }
+
     // -------------- AUTONOMOUS UPDATE METHOD --------------
     public void update(boolean flowerWedgeIsActive) {
-        if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, flowerWedgeRight, flowerWedgeIsActive);
+        if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, flowerWedgeIsActive);
 
 
         switch (Robot.transportState) {
@@ -233,7 +237,8 @@ public class Intake {
         boolean feedWithVelocity = useVelocity && Robot.transportState == Robot.TransportState.SHOOT;
         setVelocityMode(feedWithVelocity);
         if (feedWithVelocity) {
-            intake.setVelocity(directFeedIntakeVelocity);
+            if (intakeHasEncoder) intake.setVelocity(directFeedIntakeVelocity);
+            else intake.setPower(intakePower);
             transferMotor.setVelocity(directFeedTransferVelocity);
         } else {
             intake.setPower(intakePower);
@@ -284,7 +289,7 @@ public class Intake {
 
         if (flowerWedgeEnabled) {
             // call toggleFlowerWedge once: it consumes the bumper press, so a second call would miss it
-            setFlowerWedge(flowerWedgeLeft, flowerWedgeRight, toggleFlowerWedge(gamepad1));
+            setFlowerWedge(flowerWedgeLeft, toggleFlowerWedge(gamepad1));
         }
         //transferNectar.setPosition(blockerPosition);
 
@@ -369,7 +374,7 @@ public class Intake {
 
     public void setFlowerWedgeDown(boolean down) {
         flowerWedgeIsDown = down;
-        if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, flowerWedgeRight, down);
+        if (flowerWedgeEnabled) setFlowerWedge(flowerWedgeLeft, down);
     }
 
     public boolean isTransferFull() {
@@ -382,7 +387,8 @@ public class Intake {
         this.transferPower = transferPower;
         setVelocityMode(useVelocity);
         if (useVelocity) {
-            intake.setVelocity(intakeVelocity);
+            if (intakeHasEncoder) intake.setVelocity(intakeVelocity);
+            else intake.setPower(intakePower);
             transferMotor.setVelocity(transferVelocity);
         } else {
             intake.setPower(intakePower);
@@ -397,7 +403,7 @@ public class Intake {
     private void setVelocityMode(boolean velocity) {
         if (velocity == motorsInVelocityMode) return;
         DcMotor.RunMode mode = velocity ? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER;
-        intake.setMode(mode);
+        if (intakeHasEncoder) intake.setMode(mode); // else it stays RUN_WITHOUT_ENCODER (set in the constructor)
         transferMotor.setMode(mode);
         motorsInVelocityMode = velocity;
     }
